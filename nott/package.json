@@ -1,0 +1,14 @@
+{
+  "name": "nott",
+  "private": true,
+  "type": "module",
+  "description": "نُط: a 20s vertical multiverse short, drawn entirely in code (three.js + GLSL + canvas), with a synthesised score.",
+  "scripts": { "render": "python3 music.py && node render.mjs" },
+  "dependencies": {
+    "three": "^0.170.0",
+    "@fontsource/lalezar": "^5.0.0",
+    "@fontsource/rakkas": "^5.0.0",
+    "@fontsource/noto-sans-egyptian-hieroglyphs": "^5.0.0",
+    "@fontsource/press-start-2p": "^5.0.0"
+  }
+}
