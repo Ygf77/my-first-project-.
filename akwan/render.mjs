@@ -1,0 +1,14 @@
+// node render.mjs [--still b1,b2,...] [--scale .5] ; frames are deterministic, so workers just split the range
+import {createRequire} from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import {spawnSync} from 'child_process';
+const require=createRequire(import.meta.url); let pw; try{pw=require('playwright');}catch{pw=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');}
+const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];}; const root=path.dirname(new URL(import.meta.url).pathname);
+const types={'.js':'text/javascript','.html':'text/html','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
+const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end();} s.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s);}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.on('listening',r)); const scale=+arg('--scale','1'), stills=arg('--still',null), FPS=30, N=918, W=+arg('--workers','4');
+const out=path.join(root,stills?'preview':'frames'); fs.mkdirSync(out,{recursive:true});
+const list=stills?stills.split(',').map(b=>Math.round(+b*18)):[...Array(N).keys()].filter(i=>i>=+arg('--from','0')&&i<+arg('--to',N)); let next=0,done=0; const t0=Date.now();
+await Promise.all([...Array(Math.min(W,list.length))].map(async()=>{ const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}); const p=await b.newPage(); p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|swiftshader/i.test(m.text()))console.log(m.text().slice(0,900));}); p.on('pageerror',e=>console.log('ERR',e.stack||e.message));
+  await p.setViewportSize({width:540,height:960}); await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?s=${scale}`); await p.waitForFunction('window.ready',null,{timeout:60000});
+  while(next<list.length){ const f=list[next++]; const d=await p.evaluate(f=>window.frame(f),f); fs.writeFileSync(path.join(out,(stills?'b'+(f/18).toFixed(2).padStart(5,'0'):String(f).padStart(4,'0'))+'.jpg'),Buffer.from(d.split(',')[1],'base64')); if(++done%40===0)console.log(done+'/'+list.length,((Date.now()-t0)/1000).toFixed(0)+'s'); } await b.close(); }));
+srv.close(); console.log('frames done',((Date.now()-t0)/1000).toFixed(1)+'s');
+if(!stills&&list.length===N){ const r=spawnSync('ffmpeg',['-y','-loglevel','error','-framerate',FPS,'-i',path.join(out,'%04d.jpg'),'-i',path.join(root,'score.wav'),'-c:v','libx264','-preset','medium','-crf','22','-maxrate','22M','-bufsize','30M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-t','30.6',path.join(root,'akwan.mp4')],{stdio:'inherit'}); console.log('ffmpeg',r.status); }

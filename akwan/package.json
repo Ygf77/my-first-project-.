@@ -1,0 +1,1 @@
+{ "name":"akwan","private":true,"type":"module","description":"A 30s multiverse short built from public-domain paintings: 2.5D layers, portals, DOF, motion blur.","scripts":{"render":"python3 music.py && node render.mjs"},"dependencies":{"three":"^0.170.0","@fontsource/aref-ruqaa":"^5.0.0","@fontsource/lalezar":"^5.0.0"} }
