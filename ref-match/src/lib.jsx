@@ -39,21 +39,18 @@ function cam(c, o) {
     var f = g.property("ADBE Camera Focus Distance"); if (o.focus instanceof Array) K(f, o.focus); else f.setValue(o.focus || ZOOM); }
   K(T(l, PN.p), o.p, o.e); if (o.rz) K(T(l, PN.rz), o.rz, o.e); if (o.rx) K(T(l, PN.rx), o.rx, o.e); if (o.ry) K(T(l, PN.ry), o.ry, o.e); return l;
 }
-// lettering: whole Arabic words, each rising out of a blur; words read right to left
-function words(c, list, o) {
-  var sz = o.size || 96, gap = o.gap || sz * .42, L = [], tw = 0, i, x;
-  for (i = 0; i < list.length; i++) {
-    var l = c.layers.addText(list[i]), d = l.property("ADBE Text Properties").property("ADBE Text Document"), t = d.value;
-    t.font = "ArefRuqaa-Regular"; t.fontSize = sz; t.fillColor = o.col || [1, .965, .9]; t.justification = ParagraphJustification.CENTER_JUSTIFY; d.setValue(t);
-    var r = l.sourceRectAtTime(0, false); L.push([l, r]); tw += r.width;
-  }
-  tw += gap * (list.length - 1); x = o.x + tw / 2;
-  for (i = 0; i < L.length; i++) {
-    var lay = L[i][0], q = L[i][1], cx = x - q.width / 2, t0 = o.t + i * (o.st || .42), z = o.z || 0, ax = q.left + q.width / 2; x -= q.width + gap;
-    set(lay, { d3: o.d3 !== false, a: o.d3 === false ? [ax, -sz * .3] : [ax, -sz * .3, 0], "in": t0 });
-    var A = o.d3 === false ? [cx + 10, o.y + 26] : [cx + 10, o.y + 26, z], B = o.d3 === false ? [cx, o.y] : [cx, o.y, z], C = o.d3 === false ? [cx, o.y - 8] : [cx, o.y - 8, z - 30];
-    K(T(lay, PN.p), [[t0, A], [t0 + .9, B], [o.out + .5, C]], 45); T(lay, PN.p).setTemporalEaseAtKey(1, T(lay, PN.p).keyInTemporalEase(2), T(lay, PN.p).keyInTemporalEase(2));
-    K(T(lay, PN.o), [[t0, 0], [t0 + .55, 100], [o.out, 100], [o.out + .5, 0]], 33); blur(lay, [[t0, 38], [t0 + .7, 0], [o.out, 0], [o.out + .5, 26]]);
-    fx(lay, "ADBE Drop Shadow", { 1: [.05, .02, .04], 2: o.sh === undefined ? 150 : o.sh, 4: 3, 5: sz * .42 }); fx(lay, "ADBE Glo2", { 2: 35, 3: sz * .45, 4: o.glow || .55 }); lay.outPoint = o.out + .55; lay.name = "word " + list[i];
-  }
+// lettering: one line, fitted to width o.w. Letters come up one by one out of a blur, over a thin streak of light
+function words(c, line, o) {
+  var d3 = o.d3 !== false, z = o.z || 0, l = c.layers.addText(line), tx = l.property("ADBE Text Properties"), d = tx.property("ADBE Text Document"), t = d.value;
+  t.font = "KaushanScript-Regular"; t.fontSize = 100; t.tracking = o.tr || 110; t.fillColor = o.col || [1, .965, .9]; t.justification = ParagraphJustification.CENTER_JUSTIFY; d.setValue(t);
+  var r = l.sourceRectAtTime(o.t, false), sz = 100 * o.w / r.width; t.fontSize = sz; d.setValue(t); r = l.sourceRectAtTime(o.t, false);
+  var ax = r.left + r.width / 2, ay = r.top + r.height / 2, dur = o.dur || 1.1, t0 = o.t, V = function (x, y, zz) { return d3 ? [x, y, zz] : [x, y]; };
+  var an = tx.property("ADBE Text Animators").addProperty("ADBE Text Animator"), pr = an.property("ADBE Text Animator Properties");
+  pr.addProperty("ADBE Text Opacity").setValue(0); pr.addProperty("ADBE Text Position 3D").setValue([sz * .12, sz * .28, 0]);
+  var se = an.property("ADBE Text Selectors").addProperty("ADBE Text Selector"); K(se.property("ADBE Text Percent Start"), [[t0, 0], [t0 + dur, 100]], 20);
+  set(l, { d3: d3, a: V(ax, ay, 0), "in": t0, name: line, p: [[t0, V(o.x, o.y, z)], [o.out + .5, V(o.x, o.y - 10, z - 45)]], o: [[o.out, 100], [o.out + .5, 0]] });
+  blur(l, [[t0, sz * .22], [t0 + dur + .25, 0], [o.out, 0], [o.out + .5, 26]]);
+  fx(l, "ADBE Drop Shadow", { 1: [.05, .02, .04], 2: o.sh === undefined ? 170 : o.sh, 4: 3, 5: sz * .38 }); fx(l, "ADBE Glo2", { 2: 35, 3: sz * .4, 4: o.glow || .42 }); l.outPoint = o.out + .55;
+  var g = img(c, "glow.png", { d3: d3, p: V(o.x, o.y, z + 3), s: V(o.w / 800 * 205, sz / 800 * 150, 100), o: [[t0, 0], [t0 + .8, o.streak || 26], [o.out, o.streak || 26], [o.out + .5, 0]], blend: "SCREEN", "in": t0, out: o.out + .55, name: "streak" }); g.moveAfter(l);
+  return l;
 }

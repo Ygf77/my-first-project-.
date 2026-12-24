@@ -14,4 +14,4 @@ Built in EffectCraft (https://github.com/storytold/effectcraft, MIT / Apache-2.0
 
 All files come from Wikimedia Commons. Licence tags were NOT checked one by one.
 The coin and the moon are modern photographs: their licences probably require credit, so check them before publishing.
-Clock, card design, frame, window, sky, clouds and the score were made for this film. Font: Aref Ruqaa (OFL).
+Clock, card design, frame, window, sky, stars, clouds and the score were made for this film. Font: Kaushan Script (OFL), in `fonts/`; install it before opening the project.

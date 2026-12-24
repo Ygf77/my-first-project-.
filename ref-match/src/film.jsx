@@ -33,7 +33,8 @@ function stroke(l, kind, sz, w, pos, rot) {
 (function () { var c = C.couple = comp("02 couple", 3.6), A = [960, 780, 0];
   img(c, "stairs_bg.jpg", { d3: true, a: A, p: [720, 560, 700], s: [112, 112, 100] });
   var b = img(c, "stairs.png", { d3: true, a: A, p: [720, 560, 0], s: [80, 80, 100], rz: "Math.sin(time*1.1)*.35" });
-  words(c, ["وعدتني"], { x: 470, y: 640, z: -170, t: .7, out: 2.75, size: 170 });
+  var sd = img(c, "glow.png", { d3: true, p: [720, 675, -140], s: [230, 70, 100], o: [[.6, 0], [1.4, 92], [2.75, 92], [3.2, 0]] }); fx(sd, "ADBE Tint", { 1: [.08, .03, .04], 2: [.08, .03, .04], 3: 100 });
+  words(c, "YOU PROMISED ME", { x: 700, y: 665, z: -170, t: .6, out: 2.75, w: 900, dur: 1.2 });
   img(c, "glow.png", { d3: true, p: [960, 860, -200], s: "var f=130+12*Math.sin(time*9)+9*Math.sin(time*23);[f,f,100]", o: "30+5*Math.sin(time*13)", blend: "ADD" }).property("ADBE Effect Parade").addProperty("ADBE Tint").property(2).setValue([1, .52, .16]);
   ribbon(c, { v: [[-900, 60], [-250, -40], [330, 110], [900, -80]], i: [[0, 0], [-200, 130], [-200, -120], [-250, 60]], o: [[250, -160], [200, -130], [200, 120], [0, 0]] }, .25, 2.7, [1, .72, .3], 5, { d3: true, p: [720, 640, -120] });
   dust(c, [-500, 200, -200]);
@@ -58,7 +59,7 @@ function stroke(l, kind, sz, w, pos, rot) {
   for (i = 0; i < 12; i++) { a = i * Math.PI / 6; var b1 = a + .26, P = []; for (var j = 0; j <= 12; j++) { var u = j / 12, rr = 150 * Math.sin(u * Math.PI / 2) + 0, w = .3 * Math.sin(u * Math.PI); P.push([Math.sin(a + w) * rr, -Math.cos(a + w) * rr]); } for (j = 12; j >= 0; j--) { u = j / 12; rr = 150 * Math.sin(u * Math.PI / 2); w = -.3 * Math.sin(u * Math.PI); P.push([Math.sin(a + w) * rr, -Math.cos(a + w) * rr]); } stroke(L, "p", P, 1.6, 0, 1); }
   fx(L, "ADBE Glo2", { 2: 20, 3: 22, 4: .8 });
   function lh(len, wd, e) { var h = c.layers.addShape(); set(h, { d3: true, p: [720, 540, -9], rz: e, o: fade }); stroke(h, "p", [[-wd, 20], [0, -len], [wd, 20]], 3.5, 0, 1); } lh(130, 9, ex + "-70+q*95"); lh(200, 6, ex + "-200+q*1140");
-  words(c, ["الوقت", "هيقف"], { x: 720, y: 880, z: -20, t: .1, out: 1.5, size: 92, st: .3 });
+  words(c, "TIME WOULD STOP", { x: 720, y: 868, z: -20, t: .05, out: 1.55, w: 620, dur: .7 });
   // the photograph
   var F0 = [70, 548, 420], ry = 12; 
   img(c, "stairs.jpg", { d3: true, a: [960, 1420, 0], p: [70, 548, 426], ry: ry, s: [22.6, 22.6, 100], o: dk }); img(c, "frame.png", { d3: true, p: F0, ry: ry, s: [54, 54, 100], o: dk });
@@ -77,8 +78,10 @@ function stroke(l, kind, sz, w, pos, rot) {
 // 6 ---- under the moon
 (function () { var c = C.night = comp("06 night", 4.6), mx = 720 + 1500, my = -760;
   img(c, "sky.png", { d3: true, p: [mx - 600, my + 700, 16000], s: [760, 760, 100] });
+  img(c, "stars.png", { d3: true, p: [mx - 600, my + 700, 15500], s: [700, 700, 100], blend: "SCREEN" });
   var g = img(c, "glow.png", { d3: true, p: [mx, my, 14100], s: [1150, 1150, 100], o: 62, blend: "ADD" }); fx(g, "ADBE Tint", { 2: [.55, .68, 1], 3: 100 });
-  var m = img(c, "moon.png", { d3: true, p: [mx, my, 14000], s: [3040 / 11.6, 3040 / 11.6, 100] }); fx(m, "ADBE Tint", { 1: [.10, .10, .14], 2: [1, .97, .9], 3: 70 });
+  var m = img(c, "moon.png", { d3: true, p: [mx, my, 14000], s: [3040 / 11.6, 3040 / 11.6, 100] }); fx(m, "ADBE Tint", { 1: [.34, .33, .36], 2: [1, .98, .92], 3: 88 }); fx(m, "ADBE Brightness & Contrast 2", { 1: 38 });
+  var h = img(c, "glow.png", { d3: true, p: [mx, my, 13900], s: [560, 560, 100], o: 34, blend: "SCREEN" }); fx(h, "ADBE Tint", { 2: [1, .97, .88], 3: 100 });
   img(c, "cloud1.png", { d3: true, p: "[" + (mx - 800) + "+time*110," + (my + 900) + ",9000]", s: [520, 460, 100], o: 85 }); img(c, "cloud2.png", { d3: true, p: "[1100-time*70,200,5200]", s: [330, 300, 100], o: 90 });
   img(c, "two_fg.png", { d3: true, a: [960, 736, 0], p: [830, 545, 0], s: [90, 90, 100] });
   var f = img(c, "glow.png", { d3: true, p: [900, 660, 500], s: [330, 150, 100], o: 15, blend: "ADD" }); fx(f, "ADBE Tint", { 2: [.5, .55, 1], 3: 100 });
@@ -94,8 +97,8 @@ function stroke(l, kind, sz, w, pos, rot) {
   img(c, "monet.png", { d3: true, a: [450, 850, 0], p: [660, 1120, 0], s: [112, 112, 100], rz: "Math.sin(time*1.7)*1.1", });
   var g = img(c, "monet_bg.jpg", { d3: true, a: [480, 1050, 0], p: [720, 985, -420], s: [176, 176, 100] }), m = g.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"), s = new Shape(); s.vertices = [[0, 920], [240, 890], [480, 940], [720, 895], [960, 925], [960, 1193], [0, 1193]]; s.closed = true; m.property("ADBE Mask Shape").setValue(s); m.property("ADBE Mask Feather").setValue([45, 45]);
   function gl(p, sc, col, o) { var l = img(c, "glow.png", { d3: true, p: p, s: [sc, sc, 100], o: o, blend: "SCREEN" }); fx(l, "ADBE Tint", { 2: col, 3: 100 }); }
-  gl([1230, 90, -200], 330, [1, .86, .58], 40); gl([330, 760, -500], 60, [.3, 1, .6], 26); gl([260, 820, -520], 42, [1, .35, .3], 30); gl([400, 700, -480], 42, [.35, .5, 1], 30); gl([1010, 330, -300], 80, [1, .5, .25], 22);
-  tint(c, [.05, .07, .02], [1, .97, .84], 16); dust(c, [-600, 200, -300], 85);
+  gl([1230, 90, -200], 330, [1, .86, .6], 78); gl([330, 760, -500], 60, [.3, 1, .6], 26); gl([260, 820, -520], 42, [1, .35, .3], 30); gl([400, 700, -480], 42, [.35, .5, 1], 30); gl([1010, 330, -300], 80, [1, .5, .25], 22);
+  tint(c, [.05, .07, .02], [1, .97, .84], 16); var bc = c.layers.addSolid([0, 0, 0], "contrast", W, H, 1); bc.adjustmentLayer = true; fx(bc, "ADBE Brightness & Contrast 2", { 1: 8, 2: 42 }); dust(c, [-600, 200, -300], 85);
   cam(c, { p: [[0, [560, 600, -1650]], [3.4, [820, 520, -1900]]], ap: 60, focus: [[0, 1650], [1.8, 1800], [2.7, 640]], rz: [[0, -2], [3.4, 1]] });
 })();
 
@@ -103,7 +106,7 @@ function stroke(l, kind, sz, w, pos, rot) {
 (function () { var c = C.dawn = comp("09 dawn", 3.8);
   img(c, "twomen.jpg", { d3: true, p: [760, 540, 900], s: [152, 152, 100] }); var f = img(c, "two_fg.png", { d3: true, p: [900, 560, 0], s: [122, 122, 100] });
   var g = img(c, "glow.png", { d3: true, p: [1010, 640, 600], s: [310, 310, 100], o: [[0, 5], [3.4, 38]], blend: "SCREEN" }); fx(g, "ADBE Tint", { 2: [1, .7, .42], 3: 100 });
-  words(c, ["قبل", "ما", "النهار", "يطلع"], { x: 560, y: 690, z: -120, t: .45, out: 2.6, size: 104, st: .34 });
+  words(c, "BEFORE THE DAWN", { x: 450, y: 700, z: -120, t: .4, out: 2.6, w: 720, dur: 1.2 });
   dust(c, [-400, 300], 70); cam(c, { p: [[0, [300, 520, -1500]], [2.6, [470, 545, -1420]], [3.7, [1300, 545, -1420]]], ap: 60, focus: 1420, rz: [[0, 1.5], [3, -.5]] });
 })();
 
@@ -114,9 +117,9 @@ function stroke(l, kind, sz, w, pos, rot) {
   img(c, "mucha.png", { d3: true, a: F, p: [745, 560, 0], s: [88, 88, 100], rz: "Math.sin(time*.9)*.5" });
   for (var i = 0; i < 9; i++) img(c, "petal" + (i % 3) + ".png", { d3: true, p: "[" + (1700 - i * 60) + "-(time*" + (150 + i * 31) + ")%2300," + (120 + i * 230 % 1000) + "+40*Math.sin(time*1.4+" + i + ")," + (-500 - i * 70) + "]", rx: "time*" + (40 + i * 9), rz: "time*30+" + i * 50, s: [40, 40, 100], o: 85 });
   function shade(p, sc, o) { var l = img(c, "glow.png", { d3: true, p: p, s: sc, o: o }); fx(l, "ADBE Tint", { 1: [.09, .04, .04], 2: [.09, .04, .04], 3: 100 }); }
-  shade([1010, 740, -120], [170, 90, 100], [[.7, 0], [1.4, 80], [2.0, 80], [2.4, 0]]); shade([730, 670, -60], [270, 90, 100], [[2.6, 0], [3.4, 88], [6.3, 88], [6.9, 0]]);
-  words(c, ["بنت"], { x: 1010, y: 720, z: -150, t: .75, out: 2.0, size: 140 });
-  words(c, ["من", "عالم", "تاني"], { x: 730, y: 655, z: -90, t: 2.75, out: 6.3, size: 96, st: .5 });
+  shade([1010, 740, -120], [170, 90, 100], [[.7, 0], [1.4, 80], [2.0, 80], [2.4, 0]]); shade([730, 710, -60], [270, 90, 100], [[2.6, 0], [3.4, 88], [6.3, 88], [6.9, 0]]);
+  words(c, "A GIRL", { x: 1010, y: 735, z: -150, t: .75, out: 2.0, w: 330, dur: .5 });
+  words(c, "FROM ANOTHER WORLD", { x: 725, y: 700, z: -90, t: 2.75, out: 6.3, w: 750, dur: 1.5 });
   var g = img(c, "glow.png", { d3: true, p: [300, 60, -200], s: [330, 330, 100], o: 26, blend: "SCREEN" }); fx(g, "ADBE Tint", { 2: [1, .86, .62], 3: 100 }); var q = tint(c, [.07, .03, .03], [.93, .84, .72], 52); fx(q, "ADBE Brightness & Contrast 2", { 1: -34 }); dust(c, [-450, 250], 80);
   var cm = cam(c, { p: [[0, [1650, 560, -1700]], [.9, [860, 560, -1900]], [2.0, [800, 560, -1840]], [2.6, [690, 470, -1250]], [5.4, [735, 520, -1330]], [8.3, [740, 540, -1900]]], ap: 85, focus: [[0, 1700], [.9, 1900], [2.0, 1840], [2.6, 1240], [5.6, 1330], [7.4, 620]], rz: [[0, 2], [.9, 0], [8, 1]] });
 })();
@@ -125,7 +128,7 @@ function stroke(l, kind, sz, w, pos, rot) {
 (function () { var c = C.words = comp("11 words", 7);
   img(c, "smoke.png", { d3: true, p: [720, 540, 3200], s: [560, 560, 100], rz: "time*.7" }); 
   var g = img(c, "glow.png", { d3: true, p: [720, 540, 300], s: [360, 130, 100], o: [[.4, 0], [1.6, 22], [5.6, 22], [6.4, 0]], blend: "ADD" }); fx(g, "ADBE Tint", { 2: [1, .8, .62], 3: 100 });
-  words(c, ["كانت", "حلم"], { x: 720, y: 470, t: .6, out: 5.7, size: 150, st: .7 }); words(c, ["وصحيت", "منه"], { x: 720, y: 660, t: 2.8, out: 5.8, size: 104, st: .6 });
+  words(c, "SHE WAS A DREAM", { x: 720, y: 495, t: .6, out: 5.7, w: 820, dur: 1.5 }); words(c, "AND I WOKE UP", { x: 720, y: 635, t: 2.8, out: 5.8, w: 600, dur: 1.3 });
   dust(c, [-500, 200], 50); cam(c, { p: [[0, [720, 555, -1750]], [4.6, [720, 555, -1950]], [6.6, [720, 555, -4200]]], ap: 40, focus: [[0, 1750], [4.6, 1950], [6.6, 4200]] });
 })();
 
@@ -138,7 +141,7 @@ function stroke(l, kind, sz, w, pos, rot) {
   var l = img(c, "glow.png", { d3: true, p: [740, 560, -20], s: [120, 170, 100], o: 30, blend: "ADD" }); fx(l, "ADBE Tint", { 2: [.35, .85, .9], 3: 100 });
   img(c, "hero.png", { d3: true, a: [372, 1340, 0], p: [730, 900, -70], s: [36, 36, 100], rz: "Math.sin(time*.9)*.4" });
   var e = c.layers.addSolid([0, 0, 0], "shadow", 420, 60, 1); set(e, { d3: true, p: [750, 905, -60], o: 60 }); blur(e, 60, true);
-  words(c, ["ولسه", "مستنيها"], { x: 700, y: 880, z: -250, t: 1.5, out: 6.6, size: 118, st: .8 });
+  words(c, "STILL WAITING FOR HER", { x: 700, y: 885, z: -250, t: 1.5, out: 6.6, w: 930, dur: 1.9 });
   dust(c, [-500, 200, -200], 60); cam(c, { p: [[0, [760, 480, -1150]], [2.2, [700, 590, -1850]], [7.5, [690, 600, -2050]]], ap: 48, focus: [[0, 1150], [2.2, 1800], [7.5, 2000]], rz: [[0, 3], [2.2, 0]] });
 })();
 
@@ -152,7 +155,7 @@ cut(C.night, 13.95, 18.25, { fi: .4, fo: .3 }); bw(cut(C.coin, 11.72, 14.35, { f
 cut(C.day, 17.95, 20.95, { fi: .3, fo: .6 });
 bw(cut(C.night, 20.6, 21.35, { off: 2.6, fi: .5 })); bw(cut(C.night, 21.35, 21.8, { off: .1 })); bw(cut(C.coin, 21.8, 22.15, { off: .9 })); bw(cut(C.desk, 22.15, 22.55, { off: 6 })); bw(cut(C.desk, 22.55, 22.9, { off: 1.9 })); bw(cut(C.couple, 22.9, 23.3, { off: .15 })); bw(cut(C.cards, 23.3, 24.4, { off: 1.0, fo: .8 }));
 cut(C.dawn, 24.3, 27.75, { fi: .8, fo: .2 }); cut(C.girl, 27.55, 35.6, { fi: .2, fo: 1.0 }); cut(C.words, 35.3, 42.0, { fi: .7, fo: .5 }); cut(C.win, 41.5, 48, { fi: .7 });
-words(M, ["كل", "ده", "كان"], { d3: false, x: 720, y: 555, t: 20.75, out: 23.8, size: 150, st: .4, gap: 110 });
+words(M, "ALL THAT WE WERE", { d3: false, x: 720, y: 540, t: 20.75, out: 23.8, w: 980, dur: 1.0 });
 // grade: soft bloom, muted warm colour, grain, vignette
 var Bl = M.layers.addSolid([0, 0, 0], "BLOOM", W, H, 1); Bl.adjustmentLayer = true; Bl.motionBlur = false; Bl.blendingMode = BlendingMode.SCREEN; T(Bl, PN.o).setValue(15); fx(Bl, "ADBE Brightness & Contrast 2", { 1: -40, 2: 40 }); blur(Bl, 70);
 var G = M.layers.addSolid([0, 0, 0], "GRADE", W, H, 1); G.adjustmentLayer = true; G.motionBlur = false;
