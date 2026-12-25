@@ -4,7 +4,7 @@ drums, brass, hits and the sound scenes go underneath. Effects are written in th
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,wave
 SR=48000;D=1720/30;N=int(D*SR);PAD=SR*8;r=np.random.default_rng(21)
-BUS={k:np.zeros((2,N+PAD),'f4') for k in('dry','hall','sfx')}
+BUS={k:np.zeros((2,N+PAD),'f4') for k in('dry','hall','sfx','txt')}
 t_=lambda d:np.arange(int(d*SR))/SR
 hz=lambda m:440*2**((m-69)/12)
 ns=lambda d:r.standard_normal(int(d*SR))
@@ -174,6 +174,45 @@ F_(np.stack([flt(np.tanh(3*glide(2.6,lambda x:92*(1-.72*x**1.4),lambda x:(1-x)**
 F_(whoosh(1.6,120,900,.45),.2,.45,-.4,.5);F_(whoosh(1.4,160,1100,.5),1.0,.40,.5,.5)
 # the star comes down and dots the i
 F_(glide(1.55,lambda x:hz(98)*2**(-x*1.0),lambda x:np.sin(np.pi*x**.7)**1.3),52.5,.05,.1,1.);F_(shimmer(1.6,(74,77,81,86),30,False),52.5,.30,.1,.9);F_(ring((74,81,86,93),4.),53.95,.20,.1,1.);F_(thud(1.8,42),53.95,.35,0,.7)
+# ================= THE WORDS: each one has the sound of what it does (times = when it is sung) =================
+W=lambda x,at,g,pan=0,rv=.45:put(x,at,g,pan,rv,'txt')
+air=lambda b,pan,g=.10,a=1500,z=5200:W(whoosh(.34,a,z,.45),b-.16,g,pan,.4)
+def notes(b,ms,gap,g,p0=-.4,p1=.4,d=1.6,soft=.5):
+    for i,m in enumerate(MJ(ms)): W(bell(m,d,soft),b+i*gap,g,p0+(p1-p0)*i/max(1,len(ms)-1),.9)
+def home(b,g=.22,pan=0): W(shimmer(1.0,(81,86,89,93),34,True),b,g,pan,.9);W(whoosh(1.0,700,5200,.8),b,.10,pan,.5)   # a word turns to dust and flies to her star
+for b,x in((3.38,-.3),(4.06,-.5),(4.76,.1),(6.28,-.35),(6.55,-.2),(7.72,-.5),(7.98,-.4),(8.72,.5),(12.47,.5),(13.12,.6),(13.36,-.1),(13.85,.1),(14.62,.2),(15.62,-.1),(16.20,.1),(17.12,.2),(29.98,.3),(30.40,.4),(31.05,.3),(32.02,.3),(32.66,.3),(34.0,0),(46.30,-.3),(48.87,-.1),(49.32,.1),(49.90,-.3),(50.52,-.3)): air(b,x)
+notes(3.72,(74,77,81,86,89),.055,.075,-.1,.3);W(whoosh(.7,300,2200,.4),3.52,.16);home(4.18)
+notes(4.36,(81,86,89,93),.05,.10,-.5,-.1)
+for j,m in enumerate((93,89,86,81)): W(tick(5200,.08)+0,4.80+.13*j,.10,-.5+.1*j,.6);W(bell(m-12,.7,0)*np.exp(-t_(.7)*7),4.80+.13*j,.10,-.5+.1*j,.7)   # its letters go out
+W(ring((86,89,93,98),2.2,.12)*np.linspace(1,0,int(2.2*SR)),4.98,.07,.5,.9)
+for i in range(34): W(tick(r.uniform(5000,11000),.05),5.0+r.random()**1.6*.9,r.uniform(.02,.07),r.uniform(.2,.9),.7)   # frost
+for i in range(16): W(bell(r.choice(MJ((98,101,105,93))),.5,0)*np.exp(-t_(.5)*9),5.85+r.random()*.5,.035,r.uniform(.1,.8),.9)
+W(whoosh(.5,400,2600,.75),6.40,.20,.1);W(thud(1.6,46),6.76,.34,0,.6);W(ring((62,69,74,81),2.6),6.76,.12,.1,.9);home(7.42)
+W(whoosh(.8,220,1800,.5),7.95,.18,-.45);notes(8.17,(69,74,77,81,86),.05,.06,-.7,-.2)
+W(suck(.6),8.42,.16,.5,.4);W(thud(1.0,58),9.02,.20,.45,.5);W(ring((69,74,81),1.8),9.0,.08,.45,.9);home(10.0,.20)
+for j in range(4): W(step_(),12.69+.12*j,.22-.02*j,.35+.12*(-1)**j,.5)
+W(flt(glide(1.1,lambda x:70+60*x+9*np.sin(x*40),lambda x:np.sin(np.pi*x)**.7*(np.sign(np.sin(2*np.pi*x*38*(1+.5*x)))*.45+.55)),90,1100),13.98,.16,-.1,.9);W(whoosh(1.0,120,900,.5),13.85,.30,0,.6);W(taiko(1.3,60,.5),14.03,.20,0,.7)   # trunks growing
+for j in range(5): W(thud(.7,62-3*j)+flt(ns(.7),250,2400)*np.exp(-t_(.7)*30)*.7,14.83+.055*j,.26,.25+.12*j,.6)   # stone falls into place
+for i in range(40): W(flt(ns(.10),500,4200)*np.exp(-t_(.10)*50),15.93+r.random()**1.4*.75,r.uniform(.03,.10),r.uniform(.1,.8),.6)
+W(bed(1.9,26,130,.9)*env(1.9,.5,.9),16.25,.42,0,.7);W(boom(3.2,27,46),16.42,.34,0,.8);W(bed(1.0,60,420,.9)*env(1.0,.1,.7),18.72,.16,0,.5)
+W(bell(81,3.2,.6),17.77,.11,.35,1.5);W(bell(77,3.2,.6),18.25,.07,.45,1.5)
+notes(28.22,(62,65,69,74,77,81,86),.075,.085,-.75,-.35);W(whoosh(.9,260,2600,.6),28.05,.20,-.5)
+notes(29.22,(69,74,77,81,86,89,93),.075,.095,.3,.8);W(whoosh(1.0,320,4200,.65),29.02,.24,.5);home(30.05,.22,.4)
+W(suck(.8),29.92,.18,.3,.4);W(boom(2.6,25,50),30.69,.40,.2,.9);W(np.stack([flt(c,60,700) for c in whoosh(1.2,900,90,.15)]),30.66,.40,.3,.7)
+W(whoosh(.8,300,5200,.55),31.36,.26,.4);notes(31.49,(74,77,81,86,89,93),.06,.06,.1,.8);W(ring((69,74,77,81),2.0,.06),32.17,.11,.4,.9);home(32.6,.24,.4)
+W(ring((74,81,86),1.8,.03),32.97,.10,.4,.9)
+for j,m in enumerate((81,86,89,93)): W(whoosh(.62,500,4600,.8),33.30+.07*j,.13,.6-.15*j,.5);W(bell(MJ((m,))[0],1.2,.5),33.84+.07*j,.09,.5-.15*j,1.)
+W(whoosh(.75,3200,200,.62),33.90,.40,0,.5);W(thud(1.6,44),34.37,.34,0,.6);W(suck(.75),35.12,.30,0,.4);W(ring((74,81,86,93),2.4),35.86,.13,0,1.);W(shimmer(1.0,(81,86,93),36,False),35.86,.24,0,.9)
+W(suck(.6),45.24,.20,0,.4);W(thud(1.8,42),45.82,.36,0,.7);W(ring((62,69,74,78),2.2),45.82,.10,0,.9);W(whoosh(.7,300,5200,.65),46.20,.26,0,.4)
+W(thud(1.2,52),46.60,.24,-.25,.6);W(thud(1.2,46),47.0,.28,.25,.6);notes(46.60,(74,78,81,86,90),.09,.07,-.5,.5)
+W(whoosh(.9,180,1700,.42),47.68,.46,0,.5);W(np.stack([flt(ns(1.5),120,900)*(1+.6*np.sin(2*np.pi*11*t_(1.5)+c))*env(1.5,.12,1.0) for c in(0,2)]),47.92,.13,0,.4)   # it catches fire
+for i in range(60): W(tick(r.uniform(1200,5200),.045),47.95+r.random()**1.3*1.2,r.uniform(.03,.13),r.uniform(-.7,.7),.3)
+air(48.37,.4,.13);home(48.62,.24)
+W(np.stack([flt(c,30,420) for c in whoosh(1.1,700,70,.2)]),49.36,.50,0,.6);W(boom(2.4,28,50),49.48,.30,0,.8)
+W(sweep(.75,240,5200,lambda x:x**1.2*(1-np.maximum(0,x-.9)/.1)),49.92,.17,0,.5);notes(49.98,(62,66,69,74,78,81,86,90),.075,.075,-.5,.5)   # it fills up
+W(suck(.5),50.36,.22,0,.4);W(ring((74,78,81,86,90,93),3.6),50.87,.17,0,1.);W(whoosh(1.6,6500,420,.08),50.86,.30,0,.7);W(thud(2.,40),50.87,.34,0,.7);W(shimmer(1.3,(74,78,81,86),38,False),50.87,.30,0,.9)
+W(whoosh(.8,600,6000,.8),52.25,.20,0,.5);notes(52.12,(78,81,86),.09,.07,-.1,.2);home(53.0,.18,.1)
+notes(53.90,(74,78,81,86),.16,.085,-.35,.35,2.6,.6)   # Tait
 # ================= MIX =================
 nI=int(5.5*SR);t=t_(5.5);ir=[]
 for c in(0,1):
@@ -206,11 +245,12 @@ kick=1-.22*sum(np.exp(-np.clip(T-b,0,9)*7)*(T>=b) for b in(18,21,24,33,36,39,43.
 und=BUS['dry'][:,:N]*ds;sfx=BUS['sfx'][:,:N]*np.where((T>38.90)&(T<38.97),0.,1.);r_=lambda x:np.sqrt(np.mean(x**2))
 und*=r_(song)/r_(und)*.62;fx_=r_(song)/r_(sfx)*.42*lv(0,4,4,4,5,0,38,0,39,3,43.3,2,43.6,-2,52,0,57,2);sfx=sfx*fx_
 W_*=r_(song)/r_(W_)*.30*np.interp(T,(38.80,38.92,38.999,39.02),(1,.35,.30,1))
-out=song*kick*1.0+und+sfx+W_
+txt=BUS['txt'][:,:N]*ds;txt=np.stack([flt(c,34,14000) for c in txt])*.92*np.interp(np.arange(N),np.arange(0,N-SR//10,SR//10)+SR//20,np.convolve(np.sqrt(np.add.reduceat((song**2).mean(0),np.arange(0,N-SR//10,SR//10))/(SR//10)),np.ones(9)/9,'same'))/.14   # they breathe with the song
+out=song*kick*1.0+und+sfx+W_+txt
 out=np.stack([flt(c,26,19000) for c in out]);out/=np.percentile(np.abs(out),99.7)*1.30
 pk=np.abs(out).max(0);w=int(.004*SR);from numpy.lib.stride_tricks import sliding_window_view as sw
 hold=sw(np.pad(pk,(w,w),mode='edge'),2*w+1).max(1);g=np.minimum(1,.92/np.maximum(hold,1e-6));k=np.hanning(2*w+1);g=np.convolve(np.pad(g,w,mode='edge'),k/k.sum(),'valid');rel=g.copy()   # look-ahead limiter
 out=np.tanh(out*g*1.02)*.93*np.minimum(1,T/.05);f=int(1.5*SR);out[:,-f:]*=np.linspace(1,0,f)**1.5
 p=os.path.join(GD,'../score.wav');w=wave.open(p,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((out.T*32767).clip(-32767,32767).astype('<i2').tobytes());w.close()
-for nm,x in(('song',song),('under',und),('sfx',sfx)): print(nm,[int(20*np.log10(np.sqrt(np.mean(x[:,a*SR:(a+3)*SR]**2))+1e-9)) for a in range(0,57,3)])
+for nm,x in(('song',song),('under',und),('sfx',sfx),('txt',txt)): print(nm,[int(20*np.log10(np.sqrt(np.mean(x[:,a*SR:(a+3)*SR]**2))+1e-9)) for a in range(0,57,3)])
 for a in range(0,57,3): print(a,round(20*np.log10(np.sqrt(np.mean(out[:,a*SR:(a+3)*SR]**2))+1e-9),1),end=' | ')

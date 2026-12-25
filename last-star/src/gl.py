@@ -3,7 +3,8 @@
 import sys,os,cv2,numpy as np,moderngl;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cams import *
 n,f0,f1,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];sc=float(sys.argv[5])/100 if len(sys.argv)>5 else 1;step=int(sys.argv[6]) if len(sys.argv)>6 else 1
-F=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'footage');w,h=int(W*sc)//2*2,int(H*sc)//2*2;NS=int(os.environ.get('NS','6'));ARMF=os.environ.get('ARMF','')
+F=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'footage');w,h=int(W*sc)//2*2,int(H*sc)//2*2;NS=int(os.environ.get('NS','6'));MATTE=float(os.environ.get('MATTE','0'));   # MATTE=z: only what stands nearer than z, white on black, so the words can stand behind it
+ARMF=os.environ.get('ARMF','')
 c=moderngl.create_standalone_context(backend='egl');c.enable(moderngl.BLEND);c.gc_mode='auto'
 # look per shot: exposure, light strength & reach of the star, glow size, streak, reflection, dust, dust colour
 LOOK=dict(void=(1,0,1,1.0,.8,0,0),salt=(1.6,2.6,1.5,.40,.8,1,500),hands=(1.05,.25,1.2,.7,.75,0,900),face=(1.05,.10,1.4,.0,.55,0,600),forest=(1.75,2.6,1.6,.46,.7,1,1500),giants=(1.7,2.4,1.5,.46,.7,.8,900),whale=(1.45,1.6,1.3,.36,.6,0,900),stair=(1.15,1.2,1.0,.42,.65,0,900),release=(1.15,.8,1.6,1.0,.9,0,700),eye=(1.05,.2,.5,.40,.7,0,300),sky=(1.10,0,1,.75,.75,.9,500),arm=(1.1,0,1,1.0,.95,0,900))
@@ -12,7 +13,7 @@ VS='''#version 330
 in vec3 p;in vec2 uv;uniform mat4 M;uniform vec3 off;uniform float rot;out vec2 t;out vec3 wp;
 void main(){t=uv;float c=cos(rot),s=sin(rot);vec3 q=vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z)+off;wp=q;gl_Position=M*vec4(q,1);}'''
 FS='''#version 330
-in vec2 t;in vec3 wp;out vec4 o;uniform sampler2D im,fl;uniform float T,gain,fade,opaque,lit,reach,ripple,top;uniform vec3 star;
+in vec2 t;in vec3 wp;out vec4 o;uniform sampler2D im,fl;uniform float T,gain,fade,opaque,lit,reach,ripple,top;uniform vec3 star;uniform float matte;
 float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec2 n2(vec3 p){return vec2(n(p),n(p+vec3(37.,11.,5.)))-.5;}
@@ -21,7 +22,7 @@ void main(){vec3 g=texture(fl,t).rgb;vec2 u=t;if(g.r>.004) u+=n2(vec3(t*vec2(5.,
  vec4 a=texture(im,clamp(u,.0005,.9995));vec3 col=pow(a.rgb,vec3(2.2));float al=opaque>.5?1.:a.a;
  if(fade>0.) al*=pow(1.-t.y,1.3)*fade*(.75+.5*n(vec3(t.x*4.,t.y*60.,T*2.)));
  col*=1.-top*smoothstep(.48,.80,t.y);float d=length(wp-star);float L=lit/(1.+d*d/(reach*reach)*3.);col=col*gain*(vec3(1)+vec3(3.2,1.75,.62)*L)+vec3(.012,.006,.002)*L*(.4+.6*smoothstep(.0,.2,dot(col,vec3(.3,.5,.2))));
- if(al<.012) discard;o=vec4(col,al);}'''
+ if(al<.012) discard;if(matte>0.){float vz=1./gl_FragCoord.w;col=vec3(matte>900.?vz:step(vz,matte));}o=vec4(col,al);}'''
 PV='''#version 330
 in vec3 p;in vec4 a;uniform mat4 M;uniform float ph;out vec4 k;void main(){vec4 q=M*vec4(p,1);gl_Position=q;float z=max(q.w,.05);float s=a.w*ph/z;k=vec4(a.rgb,1);if(s<1.6){k.rgb*=s*s/2.56;s=1.6;}float coc=min(1.,abs(1./z-.33)*0.);gl_PointSize=min(s,60.);if(q.w<.12)k.rgb*=0.;}'''
 PF='''#version 330
@@ -93,6 +94,7 @@ def flare(img,x,y,I,size,streak):
     ring=np.exp(-((r-.33*z**.5)/.012)**2)*.012
     img[...,0]+=I*(core+halo*1.0+wide+sp+st*.80+st2*.7+ring*1.2);img[...,1]+=I*(core*.86+halo*.50+wide*.44+sp*.76+st*.72+st2*.55+ring*.7);img[...,2]+=I*(core*.55+halo*.16+wide*.12+sp*.42+st*.88+st2*.8+ring*1.2)
 os.makedirs(out,exist_ok=True)
+MREF=os.environ.get('MREF','');PREF=view(world(n,int(MREF)/FPS))[0] if MREF else 0   # MATTE is the distance at frame MREF; the words stand still while the camera moves
 for f in range(f0,f1+1,step):
     op=f'{out}/{f:05d}.jpg'
     if os.path.exists(op): continue
@@ -104,7 +106,8 @@ for f in range(f0,f1+1,step):
             prog['M'].write(m);U('star',tuple(SP));U('T',tt);U('im',0);U('fl',1);U('lit',LIT*fl_);U('reach',REACH)
             for v,im,fw,opq,g,fd,kind in OBJ:
                 im.use(0);fw.use(1);U('opaque',float(opq));U('gain',g);U('fade',fd);U('ripple',1. if kind=='refl' else 0.);ts_=tt-S[n]['t'][0]
-                U('off',(-.75+ts_*.19,.10+.05*np.sin(ts_*.9),0) if kind=='whale' else (0,0,0));U('rot',.018*np.sin(ts_*.9+.8) if kind=='whale' else 0.);(c.disable(moderngl.DEPTH_TEST) if kind=='refl' else c.enable(moderngl.DEPTH_TEST));U('lit',LIT*fl_*(.42 if kind in('girl','refl') else 1));U('top',0.);v.render()
+                U('off',(-.75+ts_*.19,.10+.05*np.sin(ts_*.9),0) if kind=='whale' else (0,0,0));U('rot',.018*np.sin(ts_*.9+.8) if kind=='whale' else 0.);(c.disable(moderngl.DEPTH_TEST) if kind=='refl' else c.enable(moderngl.DEPTH_TEST));U('lit',LIT*fl_*(.42 if kind in('girl','refl') else 1));U('top',0.);U('matte',MATTE if MATTE>900 or not MREF else MATTE-float((P-PREF)@R[2]));v.render() if not(MATTE and kind=='refl') else None
+        if MATTE: a=np.frombuffer(fb.read(components=3,dtype='f2'),'f2').reshape(h,w,3)[::-1];acc+=np.nan_to_num(a)/NS;continue
         c.blend_func=moderngl.ONE,moderngl.ONE;fb.depth_mask=False;pp['M'].write(m);pp['ph'].value=h/(2*TY)
         if n=='void':
             g=1-ss(-.13,.13,tt-out_t);fl2=1+1.6*np.exp(-((tt-out_t+.10)/.06)**2);b=mag*(.8+.35*np.sin(tw+ts*tt))*g*fl2;points(vp,vc*b[:,None]*1.5,.030+.028*mag)
@@ -113,6 +116,7 @@ for f in range(f0,f1+1,step):
             near=1/(1+(dd/.9)**2);tw_=.6+.4*np.sin(tt*3*np.abs(dv[:,0])+dv[:,2]*9);amb=.05 if n not in('forest',) else .09
             col=(np.array([1.,.55,.18])*near[:,None]*2.2+np.array([.35,.65,.8])*amb)*tw_[:,None]*np.clip(zc-.25,0,1)[:,None];col*=np.clip(.006/np.maximum(ds/np.maximum(zc,.2),1e-4),0,1)[:,None];points(X,col,ds*(1+1.2*np.clip(1.4-zc,0,2)))
         fb.depth_mask=True;a=np.frombuffer(fb.read(components=3,dtype='f2'),'f2').reshape(h,w,3)[::-1];acc+=np.clip(np.nan_to_num(a,nan=0.,posinf=40.,neginf=0.),0,40)/NS
+    if MATTE: (np.save(op[:-4]+'.npy',acc[...,0]) if MATTE>900 else cv2.imwrite(op,np.clip(acc[...,0]*255,0,255).astype('u1')));continue
     P,R=view(T);SP=star_at(T);x,y,z=project(P,R,SP);x*=w/W;y*=h/H;I=1+.08*np.sin(T*9.3)+.05*np.sin(T*23.1);gl=GLOW
     if n=='arm':
         g=cv2.imread(f'{ARMF}/{round(T*FPS):05d}.png');g=cv2.resize(g,(w,h),interpolation=cv2.INTER_LANCZOS4)[...,::-1].astype('f4')/255;lin=np.clip(g,0,1)**2.2;xi,yi=int(np.clip(x,8,w-9)),int(np.clip(y,8,h-9));occ=np.clip((lin[yi-6:yi+7,xi-6:xi+7].mean()-.15)/.6,0,1)

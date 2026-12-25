@@ -36,19 +36,7 @@ wave(43.55, [985, 262], 76, 2.2, 85, 760);
 var PU = [[18, 12], [21, 10], [24, 10], [33, 9], [36, 12], [46.5, 10], [49.5, 10]];
 for (i = 0; i < PU.length; i++) solid(M, [1, .72, .42], { o: [[PU[i][0], PU[i][1]], [PU[i][0] + .7, 0]], blend: "SCREEN", "in": PU[i][0], out: PU[i][0] + .72, e: 30, mb: false, name: "pulse" });
 
-// ---- words
-function say(line, x, y, wd, t, out, o) { o = o || {}; var l = words(M, line, { x: x, y: y, w: wd, t: t, out: out, dur: o.dur || 1.0, d3: false, glow: o.glow || .16, streak: o.streak === undefined ? 20 : o.streak, tr: o.tr, sh: o.sh });
-  K(T(l, PN.s), [[t, [104, 104]], [out + .5, [100, 100]]], 0); return l; }
-say("ONE NIGHT", 960, 790, 470, .5, 1.9, { dur: .8 });
-say("THE STARS WENT OUT", 960, 790, 880, 2.2, 3.7, { dur: .7 });
-say("ALL BUT ONE", 960, 250, 560, 5.4, 7.35, { dur: .8 });
-say("SO SHE CARRIED IT", 960, 215, 760, 14.0, 15.7, { dur: .8 });
-say("PAST SLEEPING GIANTS", 960, 250, 800, 17.05, 18.95, { dur: .9 });
-say("PAST THE EDGE OF THE WORLD", 720, 560, 900, 21.5, 24.7, { dur: 1.3 });
-say("ALL THE WAY UP", 420, 330, 520, 27.1, 29.4);
-say("AND LET IT GO", 1440, 520, 520, 31.4, 33.2);
-say("LOOK UP", 960, 400, 420, 45.4, 47.5, { sh: 120 });
-say("THE LAST STAR", 960, 400, 980, 48.2, 51.0, { dur: 1.2, glow: .3, streak: 40, sh: 120 });
+// (the words of the song are laid over this film by src/lyrics.py)
 
 // ---- grade
 var G = M.layers.addSolid([0, 0, 0], "GRADE", W, H, 1); G.adjustmentLayer = true; G.motionBlur = false;
@@ -60,4 +48,4 @@ for (i = 0; i < 2; i++) { var b = M.layers.addSolid([0, 0, 0], "bar", W, 160, 1)
 solid(M, [0, 0, 0], { o: [[0, 100], [.7, 0], [51.2, 0], [52.35, 100]], mb: false, name: "fade" });
 // ---- end card: the sky goes, the star stays, comes down and dots the i
 var ec = M.layers.add(clip("card")); ec.startTime = 51; ec.blendingMode = BlendingMode.SCREEN; ec.motionBlur = false; ec.name = "end card star";
-words(M, "Ta\u0131", { x: 960, y: 560, w: 430, t: 53.85, out: 56.3, dur: 1.0, d3: false, glow: .3, streak: 30, tr: 40, sh: 0, col: [1, .93, .80] });
+words(M, "Ta\u0131t", { x: 960, y: 560, w: 580, t: 53.85, out: 56.3, dur: 1.1, d3: false, glow: .3, streak: 30, tr: 40, sh: 0, col: [1, .93, .80] });

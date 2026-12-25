@@ -1,7 +1,7 @@
 # end card: the star stays when the sky goes, comes down, and becomes the dot of the i. python card.py OUTDIR
 import sys,os,cv2,numpy as np;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cams import *
-out=sys.argv[1];step=int(sys.argv[2]) if len(sys.argv)>2 else 1;os.makedirs(out,exist_ok=True);A,B=1530,1719;DOT=np.array([1146.,464.]);w,h=W,H
+out=sys.argv[1];step=int(sys.argv[2]) if len(sys.argv)>2 else 1;os.makedirs(out,exist_ok=True);A,B=1530,1719;DOT=np.array([1072.,456.]);w,h=W,H
 YY,XX=np.mgrid[0:h,0:w].astype('f4');rng=np.random.default_rng(5);ND=420
 def sky(t): t=min(t,52.4);q=world('sky',t);return np.array(project(*cam('sky',q),starpos('sky',q))[:2],float)-[960,540]
 def path(t):
