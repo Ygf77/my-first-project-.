@@ -35,6 +35,11 @@ def cam(name,sec):
     far=np.array([0,0,s['far']*.6]);A=star3(s);aim=(A-P)/np.linalg.norm(A-P)*p[3]+(far-P*[1,1,0])/np.linalg.norm(far-P*[1,1,0])*(1-p[3])
     f=aim/np.linalg.norm(aim);a=np.radians(p[5]);h=np.hypot(f[0],f[2]);e=np.arctan2(f[1],h)+a;f=np.array([f[0]/h*np.cos(e),np.sin(e),f[2]/h*np.cos(e)]);r=np.cross([0,1,0],f);r/=np.linalg.norm(r);u=np.cross(f,r);c,q=np.cos(np.radians(p[4])),np.sin(np.radians(p[4]))
     return P,np.array([r*c+u*q,u*c-r*q,f])
+# the edit: film frames each shot covers, and how fast its world runs (cameras, stars, water are all timed in world seconds S[n]['t'])
+VOID=(0,6.0);EDIT=dict(void=(0,141),salt=(129,254),hands=(241,323),face=(307,412),forest=(398,502),giants=(488,603))
+for _n in('whale','stair','release','arm','eye','sky'): EDIT[_n]=tuple(round(x*FPS)-225 for x in S[_n]['t'])
+def world(n,sec):   # film time -> the shot's own time
+    a,b=EDIT[n];t=VOID if n=='void' else S[n]['t'];return t[0]+(sec-a/FPS)*(t[1]-t[0])*FPS/(b-a)
 import os
 FT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'footage')
 def ground(n,u,v):   # disparity of the surface she stands on

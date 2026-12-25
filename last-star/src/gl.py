@@ -96,9 +96,9 @@ os.makedirs(out,exist_ok=True)
 for f in range(f0,f1+1,step):
     op=f'{out}/{f:05d}.jpg'
     if os.path.exists(op): continue
-    T=f/FPS;fb.use();c.viewport=(0,0,w,h);acc=np.zeros((h,w,3),'f4')
+    T=world(n,f/FPS);RATE=(world(n,1.)-world(n,0.));fb.use();c.viewport=(0,0,w,h);acc=np.zeros((h,w,3),'f4')
     for k in range(NS):
-        tt=T+((k+.5)/NS-.5)*.55/FPS;P,R=view(tt);j=(rng.uniform(-.5,.5),rng.uniform(-.5,.5));m=mvp(P,R,j);SP=star_at(tt);fl_=1+.10*np.sin(tt*9.3)+.06*np.sin(tt*23.1)
+        tt=T+((k+.5)/NS-.5)*.55*RATE/FPS;P,R=view(tt);j=(rng.uniform(-.5,.5),rng.uniform(-.5,.5));m=mvp(P,R,j);SP=star_at(tt);fl_=1+.10*np.sin(tt*9.3)+.06*np.sin(tt*23.1)
         fb.clear(0,0,0,1);c.enable(moderngl.DEPTH_TEST);c.blend_func=moderngl.SRC_ALPHA,moderngl.ONE_MINUS_SRC_ALPHA
         if OBJ:
             prog['M'].write(m);U('star',tuple(SP));U('T',tt);U('im',0);U('fl',1);U('lit',LIT*fl_);U('reach',REACH)
@@ -115,7 +115,7 @@ for f in range(f0,f1+1,step):
         fb.depth_mask=True;a=np.frombuffer(fb.read(components=3,dtype='f2'),'f2').reshape(h,w,3)[::-1];acc+=np.clip(np.nan_to_num(a,nan=0.,posinf=40.,neginf=0.),0,40)/NS
     P,R=view(T);SP=star_at(T);x,y,z=project(P,R,SP);x*=w/W;y*=h/H;I=1+.08*np.sin(T*9.3)+.05*np.sin(T*23.1);gl=GLOW
     if n=='arm':
-        g=cv2.imread(f'{ARMF}/{f:05d}.png');g=cv2.resize(g,(w,h),interpolation=cv2.INTER_LANCZOS4)[...,::-1].astype('f4')/255;lin=np.clip(g,0,1)**2.2;xi,yi=int(np.clip(x,8,w-9)),int(np.clip(y,8,h-9));occ=np.clip((lin[yi-6:yi+7,xi-6:xi+7].mean()-.15)/.6,0,1)
+        g=cv2.imread(f'{ARMF}/{round(T*FPS):05d}.png');g=cv2.resize(g,(w,h),interpolation=cv2.INTER_LANCZOS4)[...,::-1].astype('f4')/255;lin=np.clip(g,0,1)**2.2;xi,yi=int(np.clip(x,8,w-9)),int(np.clip(y,8,h-9));occ=np.clip((lin[yi-6:yi+7,xi-6:xi+7].mean()-.15)/.6,0,1)
         mask=np.clip(1-lin.sum(2)*26,0,1)[...,None];sr=np.random.default_rng(3);D=sr.normal(size=(5000,3));D/=np.linalg.norm(D,axis=1)[:,None];sx,sy,sz=project(np.zeros(3),R,D*50);o=(sz>1)&(sx>0)&(sx<W-2)&(sy>0)&(sy<H-2);L=np.zeros((h,w),'f4');lit=.15+1.6*ss(46.45,47.0,T);np.add.at(L,((sy[o]*h/H).astype(int),(sx[o]*w/W).astype(int)),(sr.pareto(2,5000)[o]*.8+.2)*lit);L=cv2.GaussianBlur(L,(0,0),.9)*3.5
         acc=lin*1.25+acc+mask*L[...,None]*np.array([.8,.9,1.1],'f4');hit=np.exp(-max(0,T-46.5)*2.4)*(T>=46.5);I*=.25+.75*occ+2.6*hit;gl=.75+.5*hit
     acc*=EXP
