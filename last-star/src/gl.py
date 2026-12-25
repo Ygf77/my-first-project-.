@@ -48,8 +48,8 @@ if n not in('void','arm'):
     if 'girl' in s:
         P0,hh=foot(s);gt=tex(s['girl'][4],4);gf=tex(s['girl'][4]+'_flow',3);as_=gt.width/gt.height;ww=hh*as_;q=np.array([0,1,3,0,3,2])
         if s['girl'][5]:
-            OBJ.append((vao(np.array([(-ww/2,0,0),(ww/2,0,0),(-ww/2,-hh,0),(ww/2,-hh,0)])+P0,np.array([(0,0),(1,0),(0,1),(1,1)]),q),gt,gf,False,1.6 if n=='sky' else .55,s['girl'][5],'refl'))   # mirrored in the water
-        OBJ.append((vao(np.array([(-ww/2,0,0),(ww/2,0,0),(-ww/2,hh,0),(ww/2,hh,0)])+P0,np.array([(0,0),(1,0),(0,1),(1,1)]),q),gt,gf,False,2.6 if n=='sky' else .62,0,'girl'))
+            OBJ.append((vao(np.array([(-ww/2,0,0),(ww/2,0,0),(-ww/2,-hh,0),(ww/2,-hh,0)])+P0,np.array([(0,0),(1,0),(0,1),(1,1)]),q),gt,gf,False,1.6 if n=='sky' else 1.7,s['girl'][5],'refl'))   # mirrored in the water
+        OBJ.append((vao(np.array([(-ww/2,0,0),(ww/2,0,0),(-ww/2,hh,0),(ww/2,hh,0)])+P0,np.array([(0,0),(1,0),(0,1),(1,1)]),q),gt,gf,False,2.6,0,'girl'))
 fb=c.framebuffer([c.texture((w,h),4,dtype='f2')],c.depth_renderbuffer((w,h)))
 NEAR_,FAR_=.05,300.
 def mvp(P,R,j):
