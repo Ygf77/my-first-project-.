@@ -14,4 +14,4 @@ matte() { [ -d $W/matte/$1 ] || MREF=$2 MATTE=$3 NS=2 python3 src/gl.py $1 $4 $5
 matte forest 435 17 398 480; matte giants 510 8.2 488 590; matte stair 865 14 840 915; matte release 940 12 905 950; matte sky 1420 7.6 1370 1590
 PY=${LYPY:-python3}; mkdir -p $W/g; seq 0 60 1719 | xargs -P ${JOBS:-2} -I{} $PY src/lyrics.py $W/f $W/g $W/matte {} 60
 [ $(ls $W/g/*.jpg | wc -l) = 1720 ] || { echo "words missing"; exit 1; }
-ffmpeg -y -loglevel error -framerate 30 -i $W/g/%05d.jpg -i score.wav -c:v libx264 -preset slow -crf 18 -maxrate 14M -bufsize 28M -vf "scale=out_color_matrix=bt709:out_range=tv" -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -movflags +faststart -t 57.333 the-last-star-v3.mp4; ls -la the-last-star-v3.mp4
+ffmpeg -y -loglevel error -framerate 30 -i $W/g/%05d.jpg -i score.wav -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 28M -vf "scale=out_color_matrix=bt709:out_range=tv" -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -movflags +faststart -t 57.333 the-last-star-v3.mp4; ls -la the-last-star-v3.mp4

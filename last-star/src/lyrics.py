@@ -56,19 +56,19 @@ SM('OF',1180,640,14.62,16.05);say('STONE','C9',150,1480,660,14.79,15.95,'drop','
 SM('PAST',860,222,15.62,18.9);SM('THE',1040,222,16.20,18.9);say('GIANTS','C9',250,960,455,16.42,18.75,'loom','stone',tr=.0,matte='giants',ext=12,sy=1.25)
 SM('ALL',1165,655,17.12,19.35,sz=34);say('alone','K',96,1330,662,17.77,19.3,'drift','white')
 # Higher, higher, into the black
-say('higher,','K',170,400,640,28.22,29.75,'climb','white',matte='stair');say('higher,','K',230,1480,470,29.22,30.05,'climb','gold',matte='stair',dust=1)
-SM('INTO',1290,262,29.98,31.05);SM('THE',1440,262,30.40,31.05);say('BLACK','C9',215,1375,450,30.69,31.10,'loom2','black',tr=.03,matte='release',ext=8)
+say('higher,','K',170,400,640,28.22,29.75,'climb','white',matte='stair');say('higher,','K',230,1480,470,29.22,29.84,'climb','gold',matte='stair',dust=1)
+SM('INTO',1290,300,29.98,30.98);SM('THE',1440,300,30.40,30.98);say('BLACK','C9',215,1375,500,30.69,31.06,'loom2','black',tr=.03,matte='release',ext=8)
 # she opened her hands and gave it back
-SM('SHE',1170,316,31.05,32.55);say('opened','K',180,1445,322,31.49,32.55,'open','white');SM('HER',1200,560,32.02,32.6);say('hands','K',175,1450,566,32.17,32.60,'cup','gold',dust=1)
+SM('SHE',1170,316,31.05,32.48);say('opened','K',180,1445,322,31.49,32.48,'open','white');SM('HER',1200,560,32.02,32.5);say('hands','K',175,1450,566,32.17,32.52,'cup','gold',dust=1)
 SM('AND',1165,425,32.66,33.70);say('gave','K',235,1420,435,32.97,33.30,'give','gold',dust=1)
 SM('IT',960,842,34.0,34.24);say('back','K',300,960,820,34.37,35.35,'fly','gold')
 # Now the last star burns again
-say('now','K',330,960,500,45.82,46.33,'land','gold',through=1,matte='sky')
+say('now','K',330,960,500,45.82,46.20,'land','gold',through=1,matte='sky')
 SM('THE',960,424,46.30,48.62,sz=58,matte='sky');say('last star','K',235,960,430,46.60,48.62,'title','fire',split=(5,47.0),burn=47.97,dust=1,matte='sky')
 say('burns','K',150,640,590,47.97,48.60,'rise','fire',burn=47.97);SM('AGAIN',1270,584,48.37,48.62,sz=62,mat='gold')
 # and the dark is filled with light again
 SM('AND',880,262,48.87,50.50);SM('THE',1040,262,49.32,50.50);say('DARK','C9',260,960,470,49.48,50.80,'dark','dark',tr=.05,ext=10,fill=49.98,matte='sky')
-SM('IS',740,588,49.90,50.42,sz=58);say('filled','K',140,1240,594,50.02,50.62,'rise','gold')
+SM('IS',740,588,49.90,50.24,sz=58);say('filled','K',140,1240,594,50.02,50.62,'rise','gold')
 SM('WITH',725,590,50.52,51.7,sz=58);say('LIGHT','C9',300,960,480,50.87,52.35,'light','light',tr=.06,ext=10,matte='sky');say('again','K',130,960,640,52.12,53.0,'rise','gold',dust=1)
 for q in WORDS:
     F=skia.Font(TF[q['f']],q['sz']);F.setSubpixel(True);x=0;L=[];tr=q.get('tr',.0)*q['sz']
@@ -238,7 +238,7 @@ def frame(img,t,M):
     lin+=(cv2.GaussianBlur(G,(0,0),.95)*3.2 if gr or em_ else 0)*bars+bloom(E_,((2,.30),(6,.34),(18,.30),(48,.26)))*bars
     if rays is not None:   # light through the letters, away from the star
         r=np.zeros((h,w,3),'f4');r[rays[1]]=rays[0];s=cv2.resize(r,(480,270),interpolation=cv2.INTER_AREA);o=0;c=S/4
-        for k in range(26): z=1+.030*k+.0022*k*k;o=o+cv2.warpAffine(s,np.array([[z,0,c[0]*(1-z)],[0,z,c[1]*(1-z)]],'f4'),(480,270))*.90**k
+        for k in range(26): z=1+.030*k+.0022*k*k;o=o+cv2.warpAffine(s,np.array([[z,0,c[0]*(1-z)],[0,z,c[1]*(1-z)]],'f4'),(480,270))*.90**k*(1-k/26)*1.25
         lin+=cv2.resize(cv2.GaussianBlur(o,(0,0),1.6),(w,h),interpolation=cv2.INTER_CUBIC)*.060
     lin=np.where(lin>.80,.80+.20*(1-np.exp(-(lin-.80)/.20*.8)),lin)
     n=np.random.default_rng(int(t*30)).normal(0,1.6,(h,w,1)).astype('f4');ch=np.clip(np.abs(lin-(img/255.)**2.2).sum(2,keepdims=True)*12,0,1)
