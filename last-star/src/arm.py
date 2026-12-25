@@ -85,6 +85,16 @@ if os.environ.get('CHECK'):
             p=np.array(e.matrix_world.to_3x3()).T@c;o.append(math.hypot(math.hypot(p[0],p[1])-rr,p[2]))
         if min(o)<.75: print('NEAR',f,round(f/FPS,2),int(np.argmin(o)),round(min(o),2))
     sys.exit()
+if os.environ.get('DUMP'):   # the bare mesh and its motion, for the breakdown (src/bts3d.py)
+    V=[];Ed=[];Ob=[];k=0
+    for i,(e,_,_) in enumerate(RG):
+        for o in e.children:
+            n=len(o.data.vertices);b=np.array(o.matrix_basis);v=np.array([tuple(q.co) for q in o.data.vertices]);V.append(v@b[:3,:3].T+b[:3,3]);Ob.append(np.full(n,i));ed=np.array([tuple(q.vertices) for q in o.data.edges]);V_=n==3520   # rings: every 4th loop
+            if V_: ed=ed[~((ed[:,0]//16==ed[:,1]//16)&(ed[:,0]//16%4>0))]
+            Ed.append(ed+k);Fc=np.array([t for q in o.data.polygons for t in [(q.vertices[0],q.vertices[a],q.vertices[a+1]) for a in range(1,len(q.vertices)-1)]])+k;Ed.append(None);Ob.append(None);V.append(None);globals().setdefault('FC',[]).append(Fc);k+=n
+    Mx=[]
+    for f in range(f0,f1+1): C.frame_set(f);Mx.append([np.array(e.matrix_world) for e,_,_ in RG])
+    j=lambda L:np.concatenate([q for q in L if q is not None]);np.savez_compressed(os.environ['DUMP'],v=j(V),e=j(Ed),o=j(Ob),t=np.concatenate(FC),m=np.array(Mx),f0=f0);sys.exit()
 R=C.render;R.engine='CYCLES';cy=C.cycles;cy.samples=int(os.environ.get('SPP','12'));cy.use_denoising=True;cy.max_bounces=3;cy.glossy_bounces=2;cy.diffuse_bounces=1;cy.use_adaptive_sampling=False;cy.sample_clamp_indirect=6
 R.resolution_x,R.resolution_y,R.resolution_percentage=W,H,sc;R.fps=FPS;R.use_motion_blur=True;R.motion_blur_shutter=.45;R.use_persistent_data=True;C.view_settings.view_transform='Standard';R.image_settings.file_format='PNG';R.film_transparent=OPEN;R.image_settings.color_mode='RGBA' if OPEN else 'RGB';R.image_settings.compression=15;R.threads_mode='FIXED';R.threads=int(os.environ.get('TH','4'))
 os.makedirs(out,exist_ok=True)

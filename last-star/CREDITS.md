@@ -10,3 +10,5 @@ One night every star went cold, / all but one, for her hands to hold.
 She walked it through the forest of stone, / past the giants, all alone.
 Higher, higher, into the black, / she opened her hands and gave it back!
 Now the last star burns again, / and the dark is filled with light again!
+
+Reels (`reels/`): `1-chorus.mp4` is film frames 1170-1719. `2-breakdown.mp4` (`./bts.sh WORK`) shows the bare mesh and unlit render (`src/bts3d.py`) above the finished film (`src/bts.py`), same frames. Day three is `the-last-star-v3.mp4`.
