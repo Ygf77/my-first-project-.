@@ -1,0 +1,6 @@
+clips/
+footage/
+__pycache__/
+score_code.wav
+*.wav
+!gen/*.wav
