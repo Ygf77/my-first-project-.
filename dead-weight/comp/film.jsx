@@ -3,10 +3,10 @@
 // DEAD WEIGHT: the edit. Every cut is a move that belongs to the story: fall with the heart, go through the screen, into the eye, out of the gate.
 var FR = 1 / 24, LEN = 1392 / 24, N = CUT.length - 1, i;
 // cut into shot i: [kind, half length in frames, x, y]. zoom: into x,y. whip: the way the camera swings. punch: a hard cut that lands. spin: round him.
-var J = { 1: ["zoom", 7, 960, 540], 2: ["push", 0], 3: ["hard", 0], 4: ["whip", 5, 1, 0], 5: ["zoom", 7, 1130, 430], 6: ["whip", 5, 0, 1], 7: ["whip", 4, 0, 1], 8: ["whip", 4, -1, 0], 9: ["zoom", 7, 1500, 420],
-  10: ["whip", 5, 0, 1], 11: ["zoom", 6, 700, 700], 12: ["whip", 5, 0, -1], 13: ["push", 0], 14: ["hard", 0], 15: ["push", 0], 16: ["push", 0], 17: ["whip", 6, -1, 0], 18: ["spin", 6, 960, 540], 19: ["zoom", 5, 1130, 360],
-  20: ["zoom", 7, 940, 500], 21: ["zoom", 7, 1090, 400], 22: ["whip", 4, 0, 1], 23: ["zoom", 5, 960, 380], 24: ["zoom", 7, 700, 380], 25: ["whip", 5, 0, 1], 26: ["hard", 0], 27: ["push", 0], 28: ["punch", 0], 29: ["punch", 0], 30: ["punch", 0], 31: ["whip", 4, 1, 0],
-  32: ["zoom", 4, 960, 500], 33: ["whip", 3, -1, 0], 34: ["zoom", 4, 1100, 560], 35: ["whip", 3, 0, 1], 36: ["zoom", 4, 900, 520], 37: ["punch", 0], 38: ["whip", 4, 0, -1], 39: ["zoom", 9, 1010, 250], 40: ["zoom", 5, 960, 560], 41: ["zoom", 5, 1180, 520], 42: ["zoom", 7, 960, 500] };
+var J = { 1: ["zoom", 7, 960, 540], 2: ["hard", 0], 3: ["push", 0], 4: ["hard", 0], 5: ["whip", 5, 1, 0], 6: ["zoom", 7, 1130, 430], 7: ["whip", 5, 0, 1], 8: ["whip", 4, 0, 1], 9: ["whip", 4, -1, 0], 10: ["zoom", 7, 1500, 420],
+  11: ["whip", 5, 0, 1], 12: ["zoom", 6, 700, 700], 13: ["whip", 5, 0, -1], 14: ["push", 0], 15: ["hard", 0], 16: ["push", 0], 17: ["push", 0], 18: ["whip", 6, -1, 0], 19: ["spin", 6, 960, 540], 20: ["zoom", 5, 1130, 360],
+  21: ["zoom", 7, 940, 500], 22: ["zoom", 7, 1090, 400], 23: ["whip", 4, 0, 1], 24: ["zoom", 5, 960, 380], 25: ["zoom", 7, 700, 380], 26: ["whip", 5, 0, 1], 27: ["hard", 0], 28: ["push", 0], 29: ["punch", 0], 30: ["punch", 0], 31: ["punch", 0], 32: ["whip", 4, 1, 0],
+  33: ["zoom", 4, 960, 500], 34: ["whip", 3, -1, 0], 35: ["zoom", 4, 1100, 560], 36: ["whip", 3, 0, 1], 37: ["zoom", 4, 900, 520], 38: ["punch", 0], 39: ["whip", 4, 0, -1], 40: ["zoom", 9, 1010, 250], 41: ["zoom", 5, 960, 560], 42: ["zoom", 5, 1180, 520], 43: ["zoom", 7, 960, 500] };
 function mvFile(n) { return app.project.importFile(new ImportOptions(new File(CLIPS + n + ".mp4"))); }
 function lin(pr, ks, e) { K(pr, ks, e === undefined ? 74 : e); }
 var Wc = comp("WORLD", LEN);
@@ -29,14 +29,14 @@ for (i = 0; i < N; i++) {
 }
 // ---- FILM: the world hangs in front of a camera that breathes, leans into every shot and takes every blow
 var M = comp("FILM", LEN), w = M.layers.add(Wc); w.motionBlur = false; w.threeDLayer = true;
-var HX = "var H=" + HITS + ",C=" + CUTL + ",x=0,y=0,z=0,i,d,a,k=0;for(i=0;i<H.length;i++){d=time-H[i][0];if(d>=0&&d<1.3){a=H[i][1]*Math.exp(-d*5);x+=a*Math.sin(d*61+i);y+=a*Math.cos(d*53+i*2);z+=a*Math.sin(d*37+i)*.03;}}for(i=0;i<C.length-1;i++)if(time>=C[i]/24)k=i;var u=(time-C[k]/24)/((C[k+1]-C[k])/24),q=k%2?1:-1;";
+var HX = "var H=" + HITS + ",C=" + CUTL + ",x=0,y=0,z=0,i,d,a,k=0;for(i=0;i<H.length;i++){d=time-H[i][0];if(d>=0&&d<1.3){a=H[i][1]*Math.exp(-d*5);x+=a*Math.sin(d*61+i);y+=a*Math.cos(d*53+i*2);z+=a*Math.sin(d*37+i)*.03;}}for(i=0;i<C.length-1;i++)if(time>=C[i]/24)k=i;var u=(time-C[k]/24)/((C[k+1]-C[k])/24),q=(k>1?k-1:k)%2?1:-1;";
 T(w, PN.p).expression = HX + "[960+x+Math.sin(time*.9)*5,540+y+Math.cos(time*.73)*4,-70-46*(q>0?u:1-u)]";
 T(w, PN.ry).expression = HX + "q*(1.1-2.2*u)+x*.02"; T(w, PN.rx).expression = HX + "Math.sin(time*.61)*.5+y*.015"; T(w, PN.rz).expression = HX + "z+Math.sin(time*.47)*.18"; T(w, PN.s).setValue([103.4, 103.4, 100]);
 // ---- light: through the doors we go through
-var FL = [[1, 40, [.5, 1, .6]], [5, 95, [1, .9, .3]], [9, 85, [.4, 1, 1]], [11, 60, [1, .3, .5]], [20, 100, [1, .95, .5]], [21, 90, [1, .9, .4]], [23, 80, [1, .85, .3]], [24, 85, [1, .85, .3]], [39, 100, [1, .92, .6]], [41, 90, [.5, 1, .5]], [42, 100, [.6, 1, .5]]];
+var FL = [[1, 40, [.5, 1, .6]], [6, 95, [1, .9, .3]], [10, 85, [.4, 1, 1]], [12, 60, [1, .3, .5]], [21, 100, [1, .95, .5]], [22, 90, [1, .9, .4]], [24, 80, [1, .85, .3]], [25, 85, [1, .85, .3]], [40, 100, [1, .92, .6]], [42, 90, [.5, 1, .5]], [43, 100, [.6, 1, .5]]];
 for (i = 0; i < FL.length; i++) { var j = J[FL[i][0]], tc = CUT[FL[i][0]] * FR, gl = img(M, "glow.png", { p: [j[2], j[3]], s: [[tc - .30, [50, 40]], [tc + .02, [420, 330]], [tc + .55, [620, 460]]], o: [[tc - .30, 0], [tc + .02, FL[i][1]], [tc + .55, 0]], blend: "SCREEN", "in": tc - .30, out: tc + .57, name: "flare " + FL[i][0], mb: false }); fx(gl, "ADBE Tint", { 1: [0, 0, 0], 2: FL[i][2], 3: 70 }); }
 function pulse(t, col, op, d) { solid(M, col, { o: [[t, op], [t + d, 0]], blend: "SCREEN", "in": t, out: t + d + FR, e: 30, mb: false, name: "pulse" }); }
-pulse(CUT[12] * FR, [1, 1, 1], 70, .4); pulse(23.17, [1, 1, 1], 85, .5); pulse(26.46, [1, .7, .3], 55, .5); pulse(40.42, [1, .8, .5], 42, .35); pulse(40.92, [.7, .85, 1], 34, .3); pulse(41.42, [1, .55, .2], 45, .5); pulse(46.0, [1, 1, 1], 60, .4); pulse(47.95, [1, .93, .7], 60, .8);
+pulse(CUT[13] * FR, [1, 1, 1], 70, .4); pulse(23.17, [1, 1, 1], 85, .5); pulse(26.46, [1, .7, .3], 55, .5); pulse(40.42, [1, .8, .5], 42, .35); pulse(40.92, [.7, .85, 1], 34, .3); pulse(41.42, [1, .55, .2], 45, .5); pulse(46.0, [1, 1, 1], 60, .4); pulse(47.95, [1, .93, .7], 60, .8);
 // ---- shock waves, lying in the scene
 function wave(t, p, tilt, d, op, big) { var c = comp("wave" + t, d + .1), l = img(c, "ring.png", { d3: true, p: [p[0], p[1], 0], rx: tilt, s: [[0, [6, 6, 100]], [d, [big, big, 100]]], o: [[0, op], [d * .45, op * .6], [d, 0]], blend: "ADD" }), g = M.layers.add(c); g.startTime = t; g.blendingMode = BlendingMode.SCREEN; g.motionBlur = false; g.name = "wave"; K(T(l, PN.s), [[0, [6, 6, 100]], [d, [big, big, 100]]], 0); }
 wave(11.29, [960, 860], 78, .9, 80, 560); wave(33.70, [840, 830], 78, 1.0, 70, 560); wave(40.42, [960, 640], 74, 1.0, 90, 640); wave(41.42, [960, 600], 0, 1.1, 100, 700); wave(41.46, [960, 640], 74, 1.2, 90, 760); wave(47.98, [960, 860], 80, 1.6, 80, 760);
