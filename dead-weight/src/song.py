@@ -3,7 +3,7 @@ The song is one take from Seed Audio 1.5 (120 bpm, D minor), opened out on its o
 every hit, chain, pane of glass and every word on screen has its own sound (tools from The Last Star, some Seed Audio 1.5 scenes)."""
 import os,sys,subprocess as sp;HERE=os.path.dirname(os.path.abspath(__file__));from scipy.signal import fftconvolve;from scipy.io import wavfile
 import numpy as np
-SR=48000;D=58.0;N=int(D*SR);PAD=SR*8;r=np.random.default_rng(21)
+SR=48000;D=1522/24;N=int(D*SR);PAD=SR*8;r=np.random.default_rng(21)
 BUS={k:np.zeros((2,N+PAD),'f4') for k in('dry','hall','sfx','txt')}
 t_=lambda d:np.arange(int(d*SR))/SR
 hz=lambda m:440*2**((m-69)/12)
@@ -12,10 +12,11 @@ def flt(x,lo=0,hi=20000,o=6):
     n=len(x);F=np.fft.rfft(x);f=np.fft.rfftfreq(n,1/SR)+1e-9;F=F/np.sqrt(1+(f/hi)**o)
     if lo:F=F*(f/lo)**2/np.sqrt(1+(f/lo)**4)
     return np.fft.irfft(F,n)
-NEW=lambda t:t
+TRUE=[False]
+NEW=lambda t:t if TRUE[0] or t<46.9 else t+1 if t<54.5 else t+5.4167   # the film grew: a longer staircase, then the bullet and the mind before the title
 EARLY=True
 def put(x,at,g=1,pan=0,rv=.35,bus='dry'):   # x mono or stereo
-    x=np.atleast_2d(x);at=NEW(at) if bus=='sfx' and EARLY else at;i=int(at*SR);
+    x=np.atleast_2d(x);at=NEW(at);i=int(at*SR);
     if i<0: x=x[:,-i:];i=0
     x=x[:,:N+PAD-i];n=x.shape[1]
     for c,q in((0,np.cos((pan+1)*np.pi/4)*1.414),(1,np.sin((pan+1)*np.pi/4)*1.414)):
@@ -81,14 +82,14 @@ THR=np.zeros((2,N+PAD))
 def lay(bus,src,a,b,off,g=0,fi=.012,fo=.03,thr=0):   # seconds a..b of the song, moved by off
     x=src[:,int(a*SR):int(b*SR)].copy();n=x.shape[1];e=np.ones(n);i,o=int(fi*SR),int(fo*SR);e[:i]=np.linspace(0,1,i)**.5;e[-o:]*=np.linspace(1,0,o)**.5 if fo<.09 else np.cos(np.linspace(0,np.pi/2,o))**1.6;j=int((a+off)*SR);bus[:,j:j+n]+=x*e*dB(g)
     if thr: k=min(n,int((fo+.55)*SR));w=np.zeros(n);w[-k:]=np.sin(np.linspace(0,np.pi,k))**.8;THR[:,j:j+n]+=x*w*thr*dB(g)
-A,C1,C2,C3,C4=.204,.288,4.288,1.288,-.712
+A,C1,C2,C3,C4=.204,.288,4.288,1.288,.288
 lay(mus,M,0,8.0,A,-3.5,.01,.03);lay(mus,M,8.0,17.6,A,-2.5);lay(mus,M,17.57,20.25,A,-1,.03,.85,.55);lay(voc,V,8.45,18.9,A,1,.05,1.3,.35)
 lay(mus,M,23.98,26.4,-.87,0,.004,1.7,.3);lay(mus,M,.0,3.4,23.2,-7,.4,.8)
 lay(mus,M,26.13,30.13,C1,-1.5,.004,.03);lay(voc,V,26.2,29.42,C1,1.5,.05,.55,.75);lay(mus,M,26.10,32.40,C2,-1,.03,.30);lay(voc,V,29.42,33.9,C2,1.5,.03,2.0,.35)
 lay(mus,M,35.9,41.13,C1,-1,.26,.03);lay(voc,V,39.92,42.2,C1,2.5,.02,1.1,.55)      # RISE
-lay(mus,M,40.10,46.13,C3,.8,.03,.03);lay(voc,V,41.42,47.6,C3,2,.03,1.5,.45)          # from the chain that held me down
+lay(mus,M,40.10,47.13,C3,.8,.03,.03);lay(voc,V,41.42,47.6,C3,2,.03,1.5,.45)          # from the chain that held me down
 lay(mus,M,48.10,53.9,C4,.8,.03,2.2,.3);lay(voc,V,48.55,51.2,C4,2.5,.03,2.0,.6)              # RISE
-lay(mus,M,.1,2.6,52.75,-4,.3,1.0)
+lay(mus,M,.1,2.9,53.75,-4,.3,1.3);lay(mus,M,40.10,42.3,17.90,-3.5,.004,1.3,.4)
 # ================= UNDER THE SONG: the summit gets a floor
 def bra(m,b,L,g,br=1.): put(np.stack([flt(c,24,2200) for c in brass(m,L,.05,br)])*np.exp(-t_(L)*.55),b,g,0,.6);put(brass(m+12,L,.05,br*.8)*np.exp(-t_(L)*.7),b,g*.55,.2,.6)
 for b,m,g in((40.417,26,.42),(41.417,26,.36),(43.417,29,.34),(45.417,24,.36),(47.95,26,.46)): bra(m,b,3.0,g,1.1)
@@ -128,12 +129,31 @@ for b,g in((40.417,1.05),(40.958,1.0),(41.417,1.3)): blow(b,g,26);F_(clank(330,3
 F_(hit_,41.40,.45,0,.6);F_(shimmer(1.6,(74,78,81,86),46,False),40.42,.30,0,.8)
 swing(41.96,.45,.5);swing(43.46,.42);swing(44.0,.36,-.5);swing(44.5,.42);swing(45.0,.36);swing(45.46,.42);blow(45.99,1.1);chains(46.0,14,.03,.18);F_(clank(190,3.,.6),46.0,.42,.2,.9);swing(46.58,.45,0,300,3600);F_(suck(.9),47.0,.40)
 swing(47.5,.7,0,300,8000);blow(47.95,.9,30);F_(ring((62,69,74,78,81,86),5),47.95,.20,0,1.);F_(shimmer(3.,(74,78,81,86,90),36,False),48.0,.34,0,.9)
-swing(49.75,.25);swing(51.75,.5,0,300,6000);swing(52.5,.55,0,5000,200);blow(52.99,.6);F_(suck(.7),54.12,.35)
+swing(49.75,.25);swing(51.75,.5,0,300,6000);swing(52.5,.55,0,5000,200);blow(52.99,.6)
 for b in(53.0,54.0): F_(thud(.6,50),b+.1,.30,0,.2);F_(thud(.5,45),b+.33,.20,0,.2)
 # the title: two iron words come down on their chains
 chains(54.62,8,.03,.16);blow(54.87,1.3,24);F_(clank(140,4.,.5),54.87,.55,-.2,1.);F_(hit_,54.85,.40,0,.7);chains(55.0,5,.03,.12);blow(55.12,1.1,26);F_(clank(115,4.4,.45),55.12,.55,.2,1.);chains(55.3,9,.11,.07)
 for m,g in((26,.30),(38,.22),(50,.10),(57,.08),(62,.08),(66,.08)): put(brass(m,2.9,.02,.9)*np.exp(-t_(2.9)*.9),55.12,g,.4*np.sin(m),1.)
 F_(whoosh(1.4,1200,7000,.5),55.5,.10,0,.9);F_(shimmer(1.4,(74,78,81,86),34),56.05,.30,0,1.);F_(ring((74,81,86),1.9),56.1,.07,0,1.)
+# ================= THE YEARS, THE BULLET AND THE MIND (true film times)
+TRUE[0]=True
+chains(1.05,6,.035,.13);blow(1.27,.55,30,.5);F_(clank(150,2.4,.8),1.27,.30,0,.8)
+chains(24.25,5,.035,.10);F_(clank(170,1.6,1.),24.48,.24,0,.7);blow(24.96,.85,28);glass(24.97,.10,34);chains(24.98,12,.045,.14);F_(clank(240,2.4,.8),24.96,.34,0,.8)
+swing(46.6,.3);F_(whoosh(.5,200,2400,.8),46.95,.34,.3,.4);blow(47.33,1.0,26);F_(clank(262,3.,.6),47.33,.46,.2,.9);F_(clank(1050,1.6,1.),47.334,.16,.3,.8);F_(ring((62,69,74,81,86),3.),47.34,.17,0,1.);F_(shimmer(1.4,(74,81,86),34),47.4,.28,0,.9)
+for i in range(3): F_(clank(300+90*i,1.2,1.4),47.62+.13*i,.20-.04*i,.5,.6)
+F_(ring((86,93),2.2,.7),55.45,.07,-.1,1.);F_(shimmer(1.6,(86,90,93),26),55.5,.26,-.1,1.);F_(np.sin(2*np.pi*hz(38)*t_(2.2))*np.linspace(0,1,int(2.2*SR))**2*.6,54.85,.20,0,.3);F_(suck(1.2),55.82,.48);F_(whoosh(1.3,260,5200,.85),55.85,.42,0,.5);F_(boom(4.,25,60),57.0,.42,0,.9)
+for b in(57.02,57.55): F_(thud(.6,50),b,.40,0,.25);F_(thud(.5,45),b+.22,.26,0,.25)
+for i in range(46): x=(i/46)**.6;F_(flt(ns(.10),900,7000)*np.exp(-t_(.10)*60),57.28+.70*x,r.uniform(.05,.12)+.16*x,r.uniform(-.7,.7),.6)
+chains(57.35,9,.07,.09);F_(rise(.95,200,9000),57.03,.26,0,.5);F_(rise_[:,-int(1.1*SR):]*np.linspace(0,1,int(1.1*SR)),56.88,.34)
+blow(58.0,1.3,24);F_(hit_,57.98,.50,0,.7);glass(58.0,.13,60);chains(58.02,18,.035,.17);F_(clank(180,3.4,.55),58.0,.44,0,1.);F_(shimmer(2.0,(74,78,81,86),46,False),58.05,.36,0,1.);F_(ring((62,69,74,78,81),3.4),58.0,.18,0,1.)
+for m in(62,66,69,74,78): put(choir(m,2.3,.12,.9,0),58.0,.085,.5*np.sin(m),1.)
+for m,g in((26,.40),(38,.30),(50,.14)): put(brass(m,2.4,.02,1.1)*np.exp(-t_(2.4)*.8),58.0,g,0,.9)
+F_(whoosh(1.25,300,9000,.9),58.95,.62,0,.6);F_(rise(1.0,300,10000),59.0,.26,0,.5)
+def says(a,b,at,g):   # her voice again, from inside
+    x=F[:,int(a*SR):int(b*SR)].copy();n=x.shape[1];k=int(.05*SR);x[:,:k]*=np.linspace(0,1,k);k=int(.18*SR);x[:,-k:]*=np.linspace(1,0,k);x=np.stack([flt(c,170,9000) for c in x])
+    for d,q in((0,1.),(.375,.34),(.75,.16)): put(x,at+d,g*q,.35*(-1)**int(d*8/3) if d else 0,1.1,'txt')
+says(29.92,31.02,56.98,2.0);says(31.12,32.22,58.16,2.5)
+TRUE[0]=False
 # ================= EVERY WORD HAS A SOUND
 soft=lambda b,g=1.,pan=0:(T_(whoosh(.5,900,5200,.5),b-.24,.10*g,pan,.5),T_(bell(int(r.choice((74,77,81,86))),1.6,.4),b,.07*g,pan,.9))
 for b,p in((8.82,-.6),(9.66,-.6),(11.76,0),(12.7,.4),(13.7,0),(14.78,0),(26.78,-.6),(27.35,.6),(30.0,-.5),(31.1,.5),(34.12,0),(34.88,0),(42.85,-.3)): soft(b,1.,p)
@@ -147,12 +167,13 @@ for b,g in((43.4,.34),(44.3,.34),(45.42,.45)): T_(clank(r.uniform(170,260),2.,.9
 T_(ring((74,78,81),1.6),44.85,.10,0,.9)
 # ... and every word leaves with a breath: air falling away, a few grains of light after it
 sys.path.insert(0,HERE);from lyrics import WORDS
-gone=0
+gone=0;TRUE[0]=True
 for q in sorted(WORDS,key=lambda q:q['b']):
     small=q.get('tr')==.22;b=q['b'];p=float(np.clip((q['x']-960)/960,-.8,.8))
     if small or b-gone<.25: continue
     gone=b;L=.95;t=t_(L);T_(np.stack([flt(c,500,4200,4) for c in whoosh(L,3600,480,.22)])*np.exp(-t*1.6)*np.minimum(1,(L-t)/.35),b-.10,.15,p,.9);T_(shimmer(.8,(74,77,81,86),16,False),b+.02,.13,p,1.)
-for b in(36.0,42.0,46.55,49.55): t=t_(1.6);T_(whoosh(1.6,2600,140,.18)*np.exp(-t*1.3),b-.12,.24,0,1.)
+for b in(36.0,42.0,48.5,50.55): t=t_(1.6);T_(whoosh(1.6,2600,140,.18)*np.exp(-t*1.3),b-.12,.24,0,1.)
+TRUE[0]=False
 # ================= THE THREAD: one quiet instrumental under everything, from the first frame to the title
 # played on the song's own chords and beats: strings, a hum, a soft piano pulse, and a small cello tune that comes back whenever people talk.
 # it stays in the minor all film long and turns to the major on the title
@@ -166,7 +187,7 @@ def cello(m,d,v=1.):
     t=t_(d);q=np.random.default_rng(int(m*7+d*100));vib=.0045*np.minimum(1,np.maximum(0,t-.25)/.6)*np.sin(2*np.pi*5.3*t+q.random()*6);ph=2*np.pi*np.cumsum(hz(m)*(1+vib-.012*np.exp(-t*16)))/SR;x=sum(np.sin(ph*k+k*k)*g for k,g in((1,1.),(2,.62),(3,.42),(4,.30),(5,.17),(6,.13),(7,.07),(8,.05)));bow=flt(q.standard_normal(len(t)),900,3800)*.035
     return np.tanh((x*.5+bow)*(1+.10*np.sin(2*np.pi*5.3*t+1)))*env(d,.16*(1.4-.4*v),min(.55,d*.4))*v
 CH=dict(Dm=(38,50,57,62,65),Bb=(34,46,53,62,65),C=(36,48,55,60,64),Gm=(31,43,50,58,62),F=(29,41,53,57,60),Am=(33,45,52,57,60),D5=(38,50,57,62,69),D=(38,50,57,62,66))
-LINE=[(.0,4.5,'Dm'),(4.33,2.1,'Bb'),(6.33,2.1,'C'),(8.33,2.1,'Dm'),(10.33,2.1,'Gm'),(12.33,2.1,'Dm'),(14.33,2.1,'Gm'),(16.33,2.1,'F'),(18.33,2.4,'Gm'),(23.13,2.2,'Bb'),(25.13,1.5,'C'),(26.42,2.1,'Am'),(28.42,2.1,'D5'),(30.42,2.1,'Am'),(32.42,4.1,'D5'),(36.42,4.1,'C'),(40.42,7.1,'D5'),(47.42,2.2,'D5'),(49.42,2.1,'Bb'),(51.42,2.1,'C'),(53.42,1.8,'Dm'),(55.12,2.9,'D')]
+LINE=[(.0,4.5,'Dm'),(4.33,2.1,'Bb'),(6.33,2.1,'C'),(8.33,2.1,'Dm'),(10.33,2.1,'Gm'),(12.33,2.1,'Dm'),(14.33,2.1,'Gm'),(16.33,2.1,'F'),(18.33,2.4,'Gm'),(23.13,2.2,'Bb'),(25.13,1.5,'C'),(26.42,2.1,'Am'),(28.42,2.1,'D5'),(30.42,2.1,'Am'),(32.42,4.1,'D5'),(36.42,4.1,'C'),(40.42,7.1,'D5'),(47.42,1.1,'D5'),(48.42,2.1,'D5'),(50.42,2.1,'Bb'),(52.42,2.1,'C'),(54.42,2.1,'Dm'),(56.42,1.6,'Bb'),(58.0,2.6,'D'),(60.54,2.8,'D')]
 for b,L,c in LINE:
     n=CH[c]
     for i,m in enumerate(n): bed_(strings(m,L+.9,.55 if b else 1.2,900 if i<2 else 1700,.9),b-.12 if b else 0,(.30,.24,.17,.15,.12)[i],(0,-.2,.35,-.5,.5)[i])
@@ -174,22 +195,22 @@ for b,L,c in LINE:
     if not 8.3<b<17 and not 40<b<48:
         for k in range(int((L-.05)/.5)): bed_(piano(n[2+(0,2,1,2)[k%4]]+12,2.2,.28),b+k*.5,.15*(1 if k%4==0 else .7),.35*(-1)**k,.8)
 for b,d,m in((.40,2.0,50),(2.33,1.0,53),(3.33,1.05,52),(4.33,2.05,53),(6.33,1.0,52),(7.33,1.1,55),   # still waiting
-    (23.6,1.6,62),(25.13,1.2,64),(30.42,1.0,60),(31.42,1.1,64),(32.42,1.3,65),(36.9,1.4,64),(38.42,1.0,67),(39.42,.95,64),(49.42,1.0,65),(50.42,1.05,62),(51.42,1.0,64),(52.42,1.05,67),(53.42,.85,65),(54.27,.8,64),(55.12,2.8,66)): bed_(cello(m,d+.25),b,.34,-.12,.7)
+    (23.6,1.6,62),(25.13,1.2,64),(30.42,1.0,60),(31.42,1.1,64),(32.42,1.3,65),(36.9,1.4,64),(38.42,1.0,67),(39.42,.95,64),(50.42,1.0,65),(51.42,1.05,62),(52.42,1.0,64),(53.42,1.05,67),(54.42,1.0,65),(55.42,1.0,64),(56.42,.8,65),(57.22,.78,64),(58.0,1.25,69),(59.25,1.25,67),(60.54,2.7,66)): bed_(cello(m,d+.25),b,.34,-.12,.7)
 bed_(pad((74,81),3.0,1.4,2600),20.1,.05,0,1.)   # the silence keeps one thread
-z=int(1.4*SR);n=int(58*SR);BED=np.stack([flt(c,38,7500) for c in BED]);BED[:,n-z:n]*=np.cos(np.linspace(0,np.pi/2,z));BED[:,n:]=0
+z=int(1.4*SR);n=int((D-.05)*SR);BED=np.stack([flt(c,38,7500) for c in BED]);BED[:,n-z:n]*=np.cos(np.linspace(0,np.pi/2,z));BED[:,n:]=0
 # ================= MIX
-say=[(1.25,2.35),(2.3,3.4),(3.35,4.0),(4.3,5.4),(5.0,5.6),(5.8,8.3),(18.25,19.7),(19.9,21.45),(23.4,24.7),(24.9,26.35),(29.95,32.2),(37.0,38.75),(39.2,39.75),(48.9,49.55),(49.85,51.5),(53.45,54.35)]
+say=[(1.25,2.35),(2.3,3.4),(3.35,4.0),(4.3,5.4),(5.0,5.6),(5.8,8.3),(18.25,19.7),(19.9,21.45),(23.4,24.7),(24.9,26.35),(29.95,32.2),(37.0,38.75),(39.2,39.75),(49.9,50.55),(50.85,52.5),(54.45,55.35)]
 def curve(w,depth,a=.12,rl=.3):
     g=np.zeros(N+PAD);t=np.arange(N+PAD)/SR
     for x,y in w: i,j=max(0,int((x-a)*SR)),int((y+rl)*SR);g[i:j]=np.maximum(g[i:j],np.clip(np.minimum((t[i:j]-(x-a))/a,((y+rl)-t[i:j])/rl),0,1))
     return dB(depth*g)
-sung=[(8.8,17.4),(26.7,29.3),(33.7,36.7),(40.3,41.5),(42.8,46.8),(47.9,48.8)]
+sung=[(8.8,17.4),(26.7,29.3),(33.7,36.7),(40.3,41.5),(42.8,46.8),(48.9,49.8)]
 q=np.random.default_rng(8);n=int(2.6*SR);ir=q.normal(0,1,(2,n))*np.exp(-np.arange(n)/SR*2.6);ir=np.stack([flt(c,160,5200) for c in ir]);ir/=np.sqrt((ir**2).sum(1,keepdims=True))
 BED+=np.stack([fftconvolve(WET[c],ir[c])[:N+PAD] for c in(0,1)])*.55;rms=np.sqrt((BED[:,:N]**2).mean());BEDV=dB(-19.5)/rms
 hall=np.stack([fftconvolve(BUS['hall'][c],ir[c])[:N+PAD] for c in(0,1)])*.42;hall+=np.stack([fftconvolve(THR[c],ir[c])[:N+PAD] for c in(0,1)])*.30
 hush=np.interp(np.arange(N+PAD)/SR,(0,20.4,21.9,23.05,23.12),(1,1,dB(-8),dB(-8),1));film=np.stack([flt(c,75) for c in F])*curve(sung,-8)*dB(3.5)
 B_={k_:np.pad(v,((0,0),(0,max(0,N+PAD-v.shape[1]))))[:,:N+PAD] for k_,v in BUS.items()}
-bedg=np.interp(np.arange(N+PAD)/SR,(0,8,9,17.5,19.6,20.6,22.95,23.12,26.3,27,29.6,30.2,36.6,37.4,39.6,40.4,47,49,54.6,58),[dB(v) for v in(0,0,-3,-3,-1,-2,-5,-2,-1,-4,-3,0,-3,0,0,-5,-4,0,-1,-3)])*curve(say,-5,.25,.5)*curve([(23.05,23.4),(40.35,41.7),(54.8,55.4)],-4)*BEDV
+bedg=np.interp(np.arange(N+PAD)/SR,(0,8,9,17.5,19.6,20.6,22.95,23.12,26.3,27,29.6,30.2,36.6,37.4,39.6,40.4,48,50,60.2,63.4),[dB(v) for v in(0,0,-3,-3,-1,-2,-5,-2,-1,-4,-3,0,-3,0,0,-5,-4,0,-1,-3)])*curve(say,-5,.25,.5)*curve([(23.05,23.4),(40.35,41.7),(47.25,47.7),(57.95,58.7),(60.2,60.8)],-4)*BEDV
 mix=(mus*dB(-1)*curve(say,-10)*curve(sung,-1.5)+voc*curve(say,-12)*dB(2)+B_['dry']*curve(say,-8)+B_['sfx']*.80*curve(say,-4)*curve(sung[:3],-2)+B_['txt']*.85+hall*hush*curve(say,-5)+film+BED*bedg)[:,:N]
 B=(BED*bedg)[:,:N]*.8;mix=np.tanh(mix*.80);wavfile.write(sys.argv[2][:-4]+'-bed.wav',SR,(B.T*32767).clip(-32767,32767).astype('i2'));z=int(.7*SR);mix[:,-z:]*=np.linspace(1,0,z)**1.5
 wavfile.write(sys.argv[2],SR,(mix.T/np.abs(mix).max()*.89*32767).astype('i2'));h=SR//2;L=20*np.log10(np.sqrt((mix[:,:mix.shape[1]//h*h].reshape(2,-1,h)**2).mean((0,2)))+1e-6)

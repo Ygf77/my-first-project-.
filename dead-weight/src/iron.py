@@ -1,5 +1,5 @@
 """The big words, built and lit in Blender: iron on chains, molten gold, a word that breaks. Frames are film frames (24 fps), transparent.
-iron.py WORD OUTDIR [step] [scale%]      WORD: weight chain down rise hall title"""
+iron.py WORD OUTDIR [step] [scale%]      WORD: weight chain down rise hall title y26 y26b y27"""
 import bpy, bmesh, sys, os, math, numpy as np
 from mathutils import Vector, Matrix, Euler
 job, out = sys.argv[1:3]; step = int(sys.argv[3]) if len(sys.argv) > 3 else 1; pct = int(sys.argv[4]) if len(sys.argv) > 4 else 100; os.makedirs(out, exist_ok=True)
@@ -113,6 +113,46 @@ elif job == 'title':
             for i, (ob, h, d) in enumerate(LL): ob.matrix_world = B @ Matrix.Translation(h) @ Euler((.06 + wob(t, .05, 9, i) * math.exp(-max(0, t) * 3), 0, 0)).to_matrix().to_4x4()
             for k, c in enumerate(ch): p = B @ Vector(((-1, 1)[k] * (w1 / 2 - .36), .46, -.02)); lay(c, lambda q, p=p, k=k: p + Vector((wob(q + t * 4, .02, 2, k), min(q, top), 0 if q < top else -(q - top) * .3)), .19)
         t = (f - 1313) / 24; W_.data.energy = 1500 * math.exp(-((t - 1.35) / .42) ** 2); W_.location = (-9 + 13.3 * t / 1.35 * .7, 1, 4.5); u = cl((f - 1378) / 13); K.data.energy = J.data.energy = 760 * (1 - u) ** 2
+elif job == 'y26':   # the old year hangs behind him in the room, rusty
+    A, Z = 25, 49; sky((.0, .012, .006), (.16, .34, .18), .9); m = metal((.30, .31, .31), .32, .9, (.20, .065, .025)); light((-6, 1, 3), (.25, 1, .35), 760); light((5, 3, 3), (.2, .45, 1), 520); light((0, 5, 1), (.8, .9, .8), 220); L, wd = word('2026', 2.7, [m], .26, 1.2); C = [chain(12, m, .22) for _ in (0, 1)]
+    def pose(f):
+        t = (f - 27) / 24; B = Matrix.Translation((-.45, .28 + drop(t, 4.6, .12), .25 * t)) @ Euler((0, wob(t, .05, 2.0), wob(t, .03, 7) * math.exp(-max(0, t) * 2.4))).to_matrix().to_4x4()
+        for i, (ob, h, d) in enumerate(L): ob.matrix_world = B @ Matrix.Translation(h) @ Euler((.05 + wob(t, .05, 9, i) * math.exp(-max(0, t) * 3), 0, 0)).to_matrix().to_4x4()
+        for k, c in enumerate(C): p = B @ Vector(((-1, 1)[k] * (wd / 2 - .62), .86, 0)); lay(c, lambda q, p=p, k=k: p + Vector((wob(q + t * 5, .03, 2, k), q, -.05)), .22)
+elif job == 'y26b':   # "That was 2026."
+    A, Z = 582, 636; sky((.35, .36, .42), (1., .98, .95), 1.0); m = metal((.26, .26, .28), .30, .9, (.20, .065, .025)); light((3, 4, 5), (1, .95, .9), 700); light((-5, 1, 3), (.6, .75, 1), 420); L, wd = word('2026', 2.35, [m], .28, 1.1); C = [chain(12, m, .20) for _ in (0, 1)]
+    INK = []
+    for c_ in ((.0, .75, 1.), (1., .05, .45), (1., .72, .0), (.45, .10, 1.), (.10, .85, .35)): q = bpy.data.materials.new('i'); q.use_nodes = True; q.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*c_, 1); q.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .4; q.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*c_, 1); q.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .35; INK.append(q)
+    P = [(p, c, ob, h) for i, (ob, h, d) in enumerate(L) for p, c in shards(ob, 13, i + 11)]; V = [(Vector((c.x + h.x, (c.y + h.y) * 1.2 + .9, 0)) * 1.25 + Vector(R.normal(0, 1, 3)) * 1.5 + Vector((0, 0, R.uniform(-1, 5))), Vector(R.normal(0, 7, 3))) for p, c, ob, h in P]; IR = [list(p.data.materials) for p, *_ in P]
+    def pose(f):
+        t = (f - 584) / 24; b = max(0, (f - 599) / 24); B = Matrix.Translation((0, .72 + drop(t, 4.4, .13), 0)) @ Euler((0, wob(t, .04, 2), wob(t, .03, 7) * math.exp(-max(0, t) * 2.4))).to_matrix().to_4x4(); k = (1 - math.exp(-b * 3.0)) * .8
+        for i, ((p, c, ob, h), (v, w)) in enumerate(zip(P, V)):
+            ob.hide_render = True; p.matrix_world = B @ Matrix.Translation(h + c + v * k + Vector((0, -3.4 * b * b, 0))) @ Euler([a * b for a in w]).to_matrix().to_4x4()
+            if i % 5 < 3: p.data.materials[0] = INK[i % 5 + (i // 5) % 3] if b > 0 else IR[i][0]
+        for k_, c in enumerate(C): p = B @ Vector(((-1, 1)[k_] * (wd / 2 - .55), .75, 0)); up = 11 * b; lay(c, lambda q, p=p: p + Vector((0, q + up, -.05)), .20)
+elif job == 'y27':   # the last digit gives way
+    A, Z = 1116, 1168; sky((.02, .01, .01), (.9, .40, .12), 1.0); m = metal(**IRON); g, heat, loc = molten(); light((0, -4, 4), (1, .45, .12), 620); light((-5, 3, 3), (.3, .7, 1), 460); light((4, 4, 4), (1, .8, .5), 560); L, wd = word('2026', 2.75, [m], .30, 1.15); G, _ = word('2027', 2.75, [g], .30, 1.15)
+    for i in range(4): G[i][1].x = L[i][1].x
+    def pose(f):
+        t = (f - 1118) / 24; e = 1 - (1 - cl(t / .26)) ** 4; hit = (f - 1135) / 24; o = cl((f - 1150) / 13) ** 2.4; B = Matrix.Translation((0, .20 - 4.6 * (1 - e) + .10 * t - o * .35, .22 * t + o * 9.5)) @ Euler((-.7 * (1 - e), .10 - .10 * t, 0)).to_matrix().to_4x4(); sh = .10 * math.exp(-max(0, hit) * 9) * math.sin(max(0, hit) * 60) if hit > 0 else 0
+        heat.default_value = 1.0 + 9 * math.exp(-max(0, hit) * 2.6); loc.default_value = (0, -t * .7, 0)
+        for i, (ob, h, d) in enumerate(L):
+            M_ = B @ Matrix.Translation(h + Vector((0, sh, 0)))
+            if i == 3: h_ = max(0, hit); M_ = B @ Matrix.Translation(h + Vector((1.1 * h_, -.6 * h_ - 9 * h_ * h_, 2.2 * h_))) @ Euler((2.5 * h_, 0, -3.8 * h_)).to_matrix().to_4x4(); ob.hide_render = hit > .8
+            else: ob.hide_render = hit > (2 - i) * .055 + .02
+            ob.matrix_world = M_
+        for i, (ob, h, d) in enumerate(G):
+            if i == 3: d_ = (f - 1132) / 24; ob.hide_render = d_ < 0; ob.matrix_world = B @ Matrix.Translation(h + Vector((0, sh + drop(d_, 5.0, .10), 0)))
+            else: ob.hide_render = not hit > (2 - i) * .055 + .02; ob.matrix_world = B @ Matrix.Translation(h + Vector((0, sh, .02)))
+elif job == 'lock':   # the chains round the mind; they give when it opens
+    A, Z = 1366, 1414; sky((.0, .012, .005), (.20, .55, .26), 1.0); m = metal((.40, .42, .42), .26, .7, (.20, .06, .025)); light((-5, 3, 4), (.3, 1, .45), 760); light((5, -2, 4), (.7, 1, .8), 420); K_ = light((0, 0, 3), (1, .72, .3), 0, 2.); C = [chain(34, m, .36) for _ in range(2)]; RV = [[(Vector(R.normal(0, 1, 3)), Vector(R.normal(0, 6, 3))) for _ in c] for c in C]
+    def pose(f):
+        t = (f - 1366) / 24; b = max(0, (f - 1392) / 24); sh = .035 * cl((f - 1376) / 14)
+        for k, c in enumerate(C):
+            sg = (1, -1)[k]; a = Vector((-7.6, -3.3 * sg - .1, 1.0 + .25 * k)); d = Vector((15.2, 6.6 * sg, 0)); n = d.length; lay(c, lambda q: a + d * ((q - 1.0) / n) + Vector((0, sh * math.sin(q * 5 + f * 2.4 + k), .5 * math.exp(-((q - 1.0 - n / 2) / 2.6) ** 2))), .36)
+            if b > 0:
+                for o, (v, w) in zip(c, RV[k]): e = 1 - math.exp(-b * 3); u = Vector((o.location.x, o.location.y, 0)); o.location = o.location + u.normalized() * (1.3 + 1.6 * abs(v.x)) * e + Vector((v.x * .8, v.y * .8, 2.2 * abs(v.z))) * e + Vector((0, -4.2 * b * b, 0)); o.rotation_quaternion = Euler([x * b for x in w]).to_quaternion() @ o.rotation_quaternion
+        K_.data.energy = 1400 * cl((f - 1380) / 12) * math.exp(-b * 5)
 s.render.engine = 'CYCLES'; c = s.cycles; c.samples = 16; c.use_denoising = True; c.max_bounces = 4; c.glossy_bounces = 3; c.device = 'CPU'; r = s.render; r.film_transparent = True; r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, pct; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.use_persistent_data = True; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4)); s.view_settings.view_transform = 'Standard'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 20; r.fps = 24
 O = [o for o in s.objects if o.type in ('MESH', 'LIGHT')]
 def key(f):
@@ -120,8 +160,9 @@ def key(f):
     for o in O:
         o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion' if o.rotation_mode == 'QUATERNION' else 'rotation_euler', frame=f)
         if o.type == 'MESH': o.keyframe_insert('scale', frame=f)
+OFF = dict(hall=24, title=130).get(job, 0)                                             # these two were timed before the film grew
 for f in range(A, Z + 1, step):
-    p = f'{out}/{f:05d}.png'
+    p = f'{out}/{f + OFF:05d}.png'
     if os.path.exists(p): continue
     s.frame_start, s.frame_end = A - 1, Z + 1
     [o.animation_data_clear() for o in O]; key(f - 1); key(f + 1); key(f); s.frame_set(f); pose(f); r.filepath = p; bpy.ops.render.render(write_still=True)

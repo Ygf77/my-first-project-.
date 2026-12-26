@@ -2,7 +2,7 @@
 Built on the lettering of The Last Star. Also lays in the big words from iron.py and the sparks, glass and gold that drift between us and the picture.
 python lyrics.py FRAMES OUT DEPTH IRON [first] [count] [step]"""
 import sys,os,cv2,numpy as np,skia,json
-HERE=os.path.dirname(os.path.abspath(__file__));w,h=1920,1080;FPS=24;LAST=1392
+HERE=os.path.dirname(os.path.abspath(__file__));w,h=1920,1080;FPS=24;LAST=1522
 CUT=json.load(open(HERE+'/../comp/cuts.json'));HITS=json.load(open(HERE+'/../comp/hits.json'))
 TF={k:skia.Typeface.MakeFromFile(f'{HERE}/../comp/fonts/{v}.ttf') for k,v in dict(K='KaushanScript-Regular',C5='Cinzel-500',C7='Cinzel-700',C9='Cinzel-900').items()}
 cl=lambda x,a=0.,b=1.:max(a,min(b,x))
@@ -11,7 +11,7 @@ def EI(x): x=cl(x);return x**2.4                      # leave, gathering speed
 def IO(x): x=cl(x);return x*x*x*(x*(6*x-15)+10)
 def back_(x,k=1.4): x=cl(x)-1;return 1+(k+1)*x**3+k*x*x
 # ---------------- the light of each scene, and the blows
-STAR=[(0,560,300),(8.3,640,260),(9.3,960,420),(10.8,960,900),(11.8,1450,420),(13.3,1000,300),(14.8,1100,420),(16.3,900,980),(26.4,960,420),(27.9,1130,380),(28.9,960,470),(29.9,960,300),(32.4,560,560),(33.4,960,900),(34.4,820,400),(35.9,520,600),(36.9,1180,760),(40.3,960,640),(41.9,1250,480),(43.45,960,420),(43.95,1000,560),(44.45,1380,420),(44.95,1000,560),(45.4,820,400),(45.95,960,520),(46.4,1100,300),(47.4,960,500),(54.6,960,1000)]
+STAR=[(0,560,300),(8.3,640,260),(9.3,960,420),(10.8,960,900),(11.8,1450,420),(13.3,1000,300),(14.8,1100,420),(16.3,900,980),(26.4,960,420),(27.9,1130,380),(28.9,960,470),(29.9,960,300),(32.4,560,560),(33.4,960,900),(34.4,820,400),(35.9,520,600),(36.9,1180,760),(40.3,960,640),(41.9,1250,480),(43.45,960,420),(43.95,1000,560),(44.45,1380,420),(44.95,1000,560),(45.4,820,400),(45.95,960,520),(46.4,1100,300),(48.4,960,500),(60.0,960,1000)]
 def star(t): return np.array([q for q in STAR if q[0]<=max(t,0)][-1][1:],float)
 def shake(t):
     x=y=0
@@ -48,7 +48,7 @@ SM('FROM THE',560,300,42.80,43.92,sz=66);say('CHAIN','C9',270,1010,330,43.30,43.
 SM('THAT',600,300,43.78,44.78,sz=70);say('HELD','C9',290,960,900,44.20,44.66,'hold','steel',tr=.05,ext=12)
 say('me','K',440,960,620,44.80,45.22,'land','rose',dust=1)
 # the name under the title
-say('Tait','K',124,960,1004,56.05,57.35,'rise','gold',dust=1)
+say('Tait','K',124,960,1004,61.47,62.77,'rise','gold',dust=1)
 for q in WORDS:
     F=skia.Font(TF[q['f']],q['sz']);F.setSubpixel(True);x=0;L=[];tr=q.get('tr',.0)*q['sz']
     for i,ch in enumerate(q['s']):
@@ -207,9 +207,9 @@ def bloom(x,ks):
     o=0
     for k,g in ks: s=cv2.resize(x,(w//k,h//k),interpolation=cv2.INTER_AREA);o=o+g*cv2.resize(cv2.GaussianBlur(s,(0,0),2.4),(w,h),interpolation=cv2.INTER_CUBIC)
     return o
-JOB=dict(weight=(824,866),chain=(390,419),down=(1084,1128),rise=(966,1016),hall=(1146,1200),title=(1310,1391));TINT=dict(weight=(1.,.8,.5),chain=(1.,.2,.35),down=(1.,.9,.8),rise=(1.,.45,.1),hall=(1.,.8,.4),title=(.6,.7,1.))
+JOB=dict(weight=(824,866),chain=(390,419),down=(1084,1128),rise=(966,1016),hall=(1170,1224),title=(1440,1521),y26=(25,47),y26b=(582,632),y27=(1116,1168),lock=(1366,1414));TINT=dict(weight=(1.,.8,.5),chain=(1.,.2,.35),down=(1.,.9,.8),rise=(1.,.45,.1),hall=(1.,.8,.4),title=(.6,.7,1.));BEHIND=dict(y26=.62,y27=.55)
 def him(lin,f):   # the man in the golden hall: whatever is not gold, in the middle
-    im=np.clip(lin,0,1)**(1/2.2);b=float(np.interp(f,(1149,1165,1180),(430,260,120)));k=((im[...,0]-im[...,2]<.30)&(np.abs(XX-960)<b)).astype('u1');e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));k=cv2.morphologyEx(cv2.morphologyEx(k,cv2.MORPH_OPEN,e(5)),cv2.MORPH_CLOSE,e(int(max(9,b*.09))|1));n,l,st,ce=cv2.connectedComponentsWithStats(k);m=np.zeros_like(k)
+    im=np.clip(lin,0,1)**(1/2.2);b=float(np.interp(f,(1173,1189,1204),(430,260,120)));k=((im[...,0]-im[...,2]<.30)&(np.abs(XX-960)<b)).astype('u1');e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));k=cv2.morphologyEx(cv2.morphologyEx(k,cv2.MORPH_OPEN,e(5)),cv2.MORPH_CLOSE,e(int(max(9,b*.09))|1));n,l,st,ce=cv2.connectedComponentsWithStats(k);m=np.zeros_like(k)
     for i in range(1,n):
         if st[i,4]>900 and abs(ce[i][0]-960)<b*.75: m[l==i]=1
     return cv2.GaussianBlur(m.astype('f4'),(0,0),1.3)
@@ -220,9 +220,10 @@ def big(lin,E_,t,D,IR):
         if not a<=f<=b or not os.path.exists(p): continue
         r=cv2.imread(p,-1).astype('f4')/255;A=r[...,3]
         if A.max()<.004: continue
-        c=(r[...,2::-1])**2.2;c=c**.80*1.45 if j=='title' else c;sk=shake(t) if j!='title' else np.array([0.,-92.]);Mx=np.float32([[1,0,sk[0]],[0,1,sk[1]]]);A=cv2.warpAffine(A,Mx,(w,h));c=cv2.warpAffine(c,Mx,(w,h));c=np.clip((c-.18)*1.28+.18,0,4) if j not in('rise','hall') else c
+        c=(r[...,2::-1])**2.2;c=c**.80*1.45 if j=='title' else c;sk=shake(t) if j!='title' else np.array([0.,-92.]);Mx=np.float32([[1,0,sk[0]],[0,1,sk[1]]]);A=cv2.warpAffine(A,Mx,(w,h));c=cv2.warpAffine(c,Mx,(w,h));c=np.clip((c-.18)*1.28+.18,0,4) if j not in('rise','hall','y27') else c
         o=1.
         if j=='hall': o=1-him(lin,f)
+        elif j in BEHIND and D is not None: o=1-np.clip((D-BEHIND[j])/.07,0,1)
         if j=='hall':   # the floor is a mirror
             ys=np.where(A.max(1)>.3)[0]
             if len(ys): yb=int(ys.max());n=min(yb,h-1-yb);m=np.zeros_like(A);m[yb+1:yb+1+n]=A[yb-n:yb][::-1];cc=np.zeros_like(c);cc[yb+1:yb+1+n]=c[yb-n:yb][::-1];m=cv2.GaussianBlur(m,(0,0),3)*np.clip(1-(YY-yb)/(.8*n+1),0,1)*.34*o;lin[:]=lin*(1-m[...,None])+cc*m[...,None]
@@ -231,9 +232,9 @@ def big(lin,E_,t,D,IR):
         q=max([g*np.exp(-(t-b_)*9) for b_,g in HITS if 0<=t-b_<.4]+[0])*.55 if j!='title' else 0
         for ch,dx in enumerate((-q,0,q)):   # the print plates jump on a blow
             m=(A if abs(dx)<.6 else cv2.warpAffine(A,np.float32([[1,0,dx],[0,1,0]]),(w,h)))*o;x=c[...,ch] if abs(dx)<.6 else cv2.warpAffine(c[...,ch],np.float32([[1,0,dx],[0,1,0]]),(w,h));lin[...,ch]=lin[...,ch]*(1-m)+x*m
-        E_+=np.maximum(c-(.75 if j!='rise' else .35),0)*(A*o)[...,None]*(.30 if j!='rise' else .55)
+        E_+=np.maximum(c-(.75 if j not in('rise','y27') else .40),0)*(A*o)[...,None]*(.30 if j not in('rise','y27') else .50)
 # (first frame, last, colour, how many, drift x y, towards us, brightness)
-AIR=[(0,200,(.35,1.,.55),90,(8,-10),.10,.35),(201,224,(1.,.25,.55),160,(-60,-30),.7,.9),(225,320,(.35,1.,1.),200,(20,160),.8,1.),(321,416,(1.,.35,.50),220,(-30,-20),.7,.8),(635,694,(1.,.72,.30),170,(0,-10),1.6,.9),(695,778,(1.,.88,.40),190,(10,-16),.5,.7),(779,887,(1.,.80,.28),230,(6,-34),.35,1.1),(888,969,(1.,.42,.10),240,(16,-90),.25,1.1),(970,1006,(1.,.55,.15),420,(0,-160),1.6,1.6),(1007,1055,(1.,.45,.12),320,(-50,-120),.9,1.3),(1056,1067,(1.,.45,.12),320,(-50,-120),.9,1.3),(1118,1139,(1.,.45,.12),300,(-20,-150),1.0,1.3),(1140,1241,(1.,.90,.55),260,(4,-20),.30,.9),(1242,1309,(.60,1.,.50),200,(-8,-18),.30,.7),(1314,1391,(.75,.85,1.),130,(6,10),.10,.35)]
+AIR=[(0,200,(.35,1.,.55),90,(8,-10),.10,.35),(201,224,(1.,.25,.55),160,(-60,-30),.7,.9),(225,320,(.35,1.,1.),200,(20,160),.8,1.),(321,416,(1.,.35,.50),220,(-30,-20),.7,.8),(635,694,(1.,.72,.30),170,(0,-10),1.6,.9),(695,778,(1.,.88,.40),190,(10,-16),.5,.7),(779,887,(1.,.80,.28),230,(6,-34),.35,1.1),(888,969,(1.,.42,.10),240,(16,-90),.25,1.1),(970,1006,(1.,.55,.15),420,(0,-160),1.6,1.6),(1007,1055,(1.,.45,.12),320,(-50,-120),.9,1.3),(1056,1067,(1.,.45,.12),320,(-50,-120),.9,1.3),(1118,1163,(1.,.50,.14),360,(-20,-150),1.0,1.4),(1164,1265,(1.,.90,.55),260,(4,-20),.30,.9),(1266,1366,(.60,1.,.50),200,(-8,-18),.30,.7),(1367,1391,(.45,1.,.55),160,(0,-10),.5,.8),(1392,1439,(1.,.74,.30),520,(0,0),2.4,1.7),(1444,1521,(.75,.85,1.),130,(6,10),.10,.35)]
 def air(t,E_,lin):
     f=t*FPS
     for i,(a,b,c,n,dr,sp,g) in enumerate(AIR):
