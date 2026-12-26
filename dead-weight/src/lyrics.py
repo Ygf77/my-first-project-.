@@ -48,7 +48,7 @@ SM('FROM THE',560,300,42.80,43.92,sz=66);say('CHAIN','C9',270,1010,330,43.30,43.
 SM('THAT',600,300,43.78,44.78,sz=70);say('HELD','C9',290,960,900,44.20,44.66,'hold','steel',tr=.05,ext=12)
 say('me','K',440,960,620,44.80,45.22,'land','rose',dust=1)
 # the name under the title
-say('Tait','K',118,960,958,56.05,57.35,'rise','gold',dust=1)
+say('Tait','K',124,960,1004,56.05,57.35,'rise','gold',dust=1)
 for q in WORDS:
     F=skia.Font(TF[q['f']],q['sz']);F.setSubpixel(True);x=0;L=[];tr=q.get('tr',.0)*q['sz']
     for i,ch in enumerate(q['s']):
@@ -208,6 +208,11 @@ def bloom(x,ks):
     for k,g in ks: s=cv2.resize(x,(w//k,h//k),interpolation=cv2.INTER_AREA);o=o+g*cv2.resize(cv2.GaussianBlur(s,(0,0),2.4),(w,h),interpolation=cv2.INTER_CUBIC)
     return o
 JOB=dict(weight=(824,866),chain=(390,419),down=(1084,1128),rise=(966,1016),hall=(1146,1200),title=(1310,1391));TINT=dict(weight=(1.,.8,.5),chain=(1.,.2,.35),down=(1.,.9,.8),rise=(1.,.45,.1),hall=(1.,.8,.4),title=(.6,.7,1.))
+def him(lin,f):   # the man in the golden hall: whatever is not gold, in the middle
+    im=np.clip(lin,0,1)**(1/2.2);b=float(np.interp(f,(1149,1165,1180),(430,260,120)));k=((im[...,0]-im[...,2]<.30)&(np.abs(XX-960)<b)).astype('u1');e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));k=cv2.morphologyEx(cv2.morphologyEx(k,cv2.MORPH_OPEN,e(5)),cv2.MORPH_CLOSE,e(int(max(9,b*.09))|1));n,l,st,ce=cv2.connectedComponentsWithStats(k);m=np.zeros_like(k)
+    for i in range(1,n):
+        if st[i,4]>900 and abs(ce[i][0]-960)<b*.75: m[l==i]=1
+    return cv2.GaussianBlur(m.astype('f4'),(0,0),1.3)
 def big(lin,E_,t,D,IR):
     f=round(t*FPS)
     for j,(a,b) in JOB.items():
@@ -215,9 +220,9 @@ def big(lin,E_,t,D,IR):
         if not a<=f<=b or not os.path.exists(p): continue
         r=cv2.imread(p,-1).astype('f4')/255;A=r[...,3]
         if A.max()<.004: continue
-        c=(r[...,2::-1])**2.2;sk=shake(t)*(0 if j=='title' else 1);Mx=np.float32([[1,0,sk[0]],[0,1,sk[1]]]);A=cv2.warpAffine(A,Mx,(w,h));c=cv2.warpAffine(c,Mx,(w,h));c=np.clip((c-.18)*1.28+.18,0,4) if j not in('rise','hall') else c
+        c=(r[...,2::-1])**2.2;c=c**.80*1.45 if j=='title' else c;sk=shake(t) if j!='title' else np.array([0.,-92.]);Mx=np.float32([[1,0,sk[0]],[0,1,sk[1]]]);A=cv2.warpAffine(A,Mx,(w,h));c=cv2.warpAffine(c,Mx,(w,h));c=np.clip((c-.18)*1.28+.18,0,4) if j not in('rise','hall') else c
         o=1.
-        if j=='hall' and D is not None: o=1-np.clip((D-.40)/.08,0,1)
+        if j=='hall': o=1-him(lin,f)
         if j=='hall':   # the floor is a mirror
             ys=np.where(A.max(1)>.3)[0]
             if len(ys): yb=int(ys.max());n=min(yb,h-1-yb);m=np.zeros_like(A);m[yb+1:yb+1+n]=A[yb-n:yb][::-1];cc=np.zeros_like(c);cc[yb+1:yb+1+n]=c[yb-n:yb][::-1];m=cv2.GaussianBlur(m,(0,0),3)*np.clip(1-(YY-yb)/(.8*n+1),0,1)*.34*o;lin[:]=lin*(1-m[...,None])+cc*m[...,None]
