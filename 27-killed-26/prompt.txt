@@ -1,0 +1,68 @@
+START FRAME = REFERENCE SHEET. The video opens on a still sheet of 10 numbered panels on a dark background. It is not part of the film. Hold it still for a quarter of a second, then HARD CUT straight into the film; the sheet never comes back. The film is full-frame 16:9: no panels, borders, numbers, split screen or lettering. The panels show design only; pose, framing and action come from this text. All times are counted from that hard cut.
+
+SEQUENCE: one continuous film of 40 seconds in 4 parts: PART 1 THE ROOM 0.0-13.0; PART 2 THE BULLET 13.0-20.0; PART 3 HIS MIND 20.0-28.0; PART 4 THE CHAIR 28.0-40.0. Every part begins with a hard cut. Every shot keeps its written length.
+
+LOOK: stylized comic-book animation exactly as in the panels: bold uneven ink outlines, hatching on faces, halftone dots in the shadows, cyan, magenta and yellow print layers slightly out of register, rough glowing contour round the figures, flat graphic shadows. Movement is stepped, about 12 drawings a second; the camera itself moves smoothly. Not photographic, no realistic skin, no soft 3D gloss.
+TWO WORLDS: his world is scribbled, dirty and dim: dark green, deep blue, violet, and its edges tremble. Her world is sharp, clean and saturated: gold, magenta, cyan. Wherever she stands her colours bleed a little into his room.
+WORLD RULE: nobody bleeds. What the bullet touches breaks into flat pieces of coloured print, like glass made of comic paper.
+
+THE MAN: exactly PANEL 1, face as in PANEL 5: heavy, long messy dark curls, moustache and short beard, faded blue-violet hoodie and shorts. His eyes are completely white, with no pupils, until 34.0. Tired, never angry.
+THE WOMAN: exactly PANEL 2, face as in PANEL 3: short white asymmetrical hair with one shaved side, glowing yellow eyes, black suit, long black cape with a dark magenta lining, a rough yellow contour round her. She never hurries, never raises her voice, hardly blinks.
+THE BULLET: one gold bullet, held between her fingers as in PANEL 4, never on the tip of one finger. There is no gun anywhere.
+
+VOICES: English, two film actors, close and clear, in front of all other sound. THE MAN: about thirty, low, hoarse, slow, almost no air behind the words. THE WOMAN: about thirty-five, low, smooth, exact; she places every word and leaves silence after it. Only the lines after VOICE are spoken.
+AUDIO: sound effects and voices only, no music.
+GEOGRAPHY: he is always on the LEFT, she is always on the RIGHT. The camera stays on one side of the line between them.
+RHYTHM: stillness, charge, release, stillness. The quietest moment is directly before the bullet leaves her hand.
+
+=== PART 1: THE ROOM, 0.0-13.0 ===
+CONTEXT: the last night of the year. A man has given up in front of a television. Someone has come for him.
+INPUT MAP: PANEL 1 and 5 the man, PANEL 2 and 3 the woman, PANEL 4 her hand, PANEL 6 the room.
+POSITIONS: the old green television is at the far left. He is slumped in the swivel chair on the left third, turned to the television, his back half to her. She comes in on the right.
+FIRST FRAME: meaning: something small and final is already on its way. Extreme close-up, black background, her black sleeve and hand on the right third.
+SHOTS:
+0.0-1.2 | Extreme close-up: the gold bullet slides out of the black sleeve, slowly, and stops between her index and middle finger. Her yellow contour flares once.
+1.2-4.4 | Wide, low, 35 degrees off: the room of PANEL 6. He sits slumped on the left in green television light among food boxes and cables, a game controller loose in his hand. On the right third the dark tears open into a round portal with a rough edge of cyan and magenta, and she steps out of it, cape settling. He does not look round.
+4.4-6.8 | Over her shoulder, she a dark mass on the right third, he small on the left. VOICE, THE WOMAN, cold, almost gentle, no question in it: "Still waiting?" A pause. VOICE, THE MAN, flat, to the television: "For things to get better."
+6.8-9.2 | HELD. Close on his face, left third, the television flickering in his blank white eyes. VOICE, THE WOMAN, off screen: "How long?" He swallows. VOICE, THE MAN, ashamed, hardly there: "All year."
+9.2-10.4 | Closer. His head turns a little toward her for the first time. VOICE, THE MAN, a first trace of fear: "Who are you?"
+10.4-13.0 | Slow push in on her face, right third, chin lowered, yellow eyes burning under the white hair. VOICE, THE WOMAN, quiet, every word separate: "The year you keep promising yourself."
+SOUND: a bullet sliding on cloth; television static, a small fan, rain outside; a low tear of air; four slow heel steps; the voices; the static thins out under her last line.
+IN THIS PART: he stays in the chair. She does not touch him. One bullet.
+
+=== PART 2: THE BULLET, 13.0-20.0 ===
+CONTEXT: he asks for the wrong thing.
+POSITIONS: as before; now his chair turns until he faces right, toward her.
+FIRST FRAME: meaning: two people, one step from the end. Clean side view, wide: he on the left third in the chair, she standing on the right third, empty floor between them.
+SHOTS:
+13.0-15.2 | Side view: the chair creaks round until he faces her. He looks up. VOICE, THE MAN, a plea he is embarrassed by: "Then change my life."
+15.2-17.0 | Low angle on her, right third. She raises her hand beside her face, the bullet between two fingers. VOICE, THE WOMAN, without pity: "I don't change lives."
+17.0-18.4 | HELD, THE QUIETEST BEAT. Extreme close-up: the bullet between her two fingers, his small reflection in the gold. No sound at all. Then VOICE, THE WOMAN, almost a whisper: "I end excuses."
+18.4-20.0 | Side view, wide: her wrist turns, a small exact flick. The bullet leaves her fingers, drawing one thin gold line toward him. The three print layers of the whole picture jump apart and snap back.
+SOUND: a chair creaking; her sleeve; then nothing, complete silence; the whisper; one dry snap.
+IN THIS PART: no gun, no muzzle flash. She throws with a flick of two fingers.
+
+=== PART 3: HIS MIND, 20.0-28.0 ===
+CONTEXT: the camera rides with the bullet into his head, where the whole lost year is still running.
+INPUT MAP: PANEL 9 the bullet, PANEL 7 the inside of his mind.
+FIRST FRAME: meaning: too late to argue. Straight behind the bullet and a little to the side, very slow, rings of torn colour opening round it as in PANEL 9, his face growing ahead on the left third.
+SHOTS:
+20.0-22.4 | The camera flies beside the bullet, very slow. It turns. His blank eyes grow large. It touches his forehead: no wound; the skin opens like a ring of coloured print and the camera goes through.
+22.4-25.0 | Inside, PANEL 7: heavy rain, a violet sky full of huge dead television screens, a long bridge. He walks away along the middle of the bridge in the blue hoodie, small, his back to us. The bullet passes him at shoulder height. He stops and lifts his head.
+25.0-28.0 | Wide, the camera rising: the bullet goes into the largest screen. Cracks of gold run from screen to screen across the whole sky, faster and faster; all of it breaks at once into flat coloured pieces, the rain stops in the air, and gold light comes through. He stands and watches it. The gold fills the frame.
+SOUND: a deep slow rush; a wet pop; rain; one thin whistle passing; one crack, then hundreds like ice; silence.
+IN THIS PART: he only walks and looks up; he stays in the middle of the bridge. No blood, no wound.
+
+=== PART 4: THE CHAIR, 28.0-40.0 ===
+CONTEXT: the man is not dead. The old year in him is.
+INPUT MAP: PANEL 6 the room at the start, PANEL 8 the office at the end, PANEL 10 the man after the change.
+POSITIONS: the chair stays on the left third; she is on the right, then goes away to the right, to the open door.
+SHOTS:
+28.0-33.4 | ONE CONTINUOUS SHOT, no cut. The chair spins and spins with him in it, slowing the whole time, the camera drifting round it. With every turn the drawing changes: first turn rough grey pencil; second turn dripping black ink; third turn loud flat pop colours; fourth turn half the room is already clean and gold; fifth turn the office of PANEL 8 stands round him and he is the man of PANEL 10.
+33.4-36.0 | HELD. The chair stops facing us. Close on his face, left third. The eyes are still white. Then the pupils appear, dark with a gold ring, like ink dropped into water. He breathes in as if for the first time.
+36.0-38.6 | Very low angle from the floor near the door: her boots and the hem of the cape pass on the right, walking away from him; far behind her he sits upright at the desk, small, on the left third. She does not look back. VOICE, THE WOMAN, over her shoulder, dry, final: "Three hundred and sixty-five days. I don't come twice."
+38.6-40.0 | HELD. Wide: the door closes on the right. He is alone at the clean desk in the sunrise. His hand comes down flat on the desk.
+SOUND: a chair bearing whirring, slower and slower; it clicks and stops; one deep breath; heel steps; the voice; a door shutting; one hand on wood.
+IN THIS PART: same man, same face, same beard, changed clothes. She leaves on foot through the door.
+
+HOLD FOR THE WHOLE VIDEO: two people only. One bullet, never a gun. No blood. Whole hands have five fingers. He is left, she is right. No letters, numbers, subtitles, signs or logos anywhere.
