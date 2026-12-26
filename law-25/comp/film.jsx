@@ -3,7 +3,7 @@
 // LAW 25: the edit. The camera is on strings too, until she cuts them.
 var FR = 1 / 24, LEN = CUT[CUT.length - 1] * FR, N = CUT.length - 1, i, CX = 540, CY = 960;
 var J = { 1: ["zoom", 7, 540, 1160], 2: ["whip", 5, 1, 0], 3: ["whip", 5, -1, 0], 4: ["push", 0], 5: ["zoom", 5, 540, 1090], 6: ["whip", 6, 1, 0], 7: ["hard", 0], 8: ["hard", 0], 9: ["hard", 0], 10: ["fade", 8], 11: ["fade", 7], 12: ["hard", 0], 13: ["whip", 5, 0, -1], 14: ["whip", 5, 0, -1],
-  15: ["whip", 6, 0, 1], 16: ["push", 0], 17: ["whip", 3, 0, 1], 18: ["fade", 9], 19: ["zoom", 6, 540, 900], 20: ["zoom", 6, 560, 560], 21: ["push", 0], 22: ["zoom", 6, 540, 820], 23: ["zoom", 5, 540, 900], 24: ["zoom", 8, 560, 1160], 25: ["fade", 12] };
+  15: ["whip", 6, 0, 1], 16: ["push", 0], 17: ["whip", 3, 0, 1], 18: ["fade", 8], 19: ["zoom", 5, 540, 900], 20: ["zoom", 5, 540, 620], 21: ["push", 0], 22: ["zoom", 5, 540, 820], 23: ["zoom", 5, 540, 900], 24: ["whip", 3, 1, 0], 25: ["whip", 3, 0, 1], 26: ["whip", 3, -1, 0], 27: ["push", 0], 28: ["zoom", 8, 560, 1160], 29: ["fade", 12] };
 function lin(pr, ks, e) { K(pr, ks, e === undefined ? 74 : e); }
 var Wc = comp("WORLD", LEN);
 for (i = 0; i < N; i++) {
@@ -24,10 +24,10 @@ for (i = 0; i < N; i++) {
 var M = comp("FILM", LEN), w = M.layers.add(Wc); w.motionBlur = false; w.threeDLayer = true;
 var HX = "var H=" + HITS + ",x=0,y=0,z=0,i,d,a;for(i=0;i<H.length;i++){d=time-H[i][0];if(d>=0&&d<1.3){a=H[i][1]*Math.exp(-d*5.5);x+=a*Math.sin(d*61+i);y+=a*Math.cos(d*53+i*2);z+=a*Math.sin(d*37+i)*.025;}}var s=time<30?1:Math.max(.25,1-(time-30)*1.5);";
 T(w, PN.p).expression = HX + "[540+x+s*Math.sin(time*1.05)*9,960+y+s*Math.cos(time*.83)*7,-62]"; T(w, PN.ry).expression = HX + "s*Math.sin(time*.7)*1.0"; T(w, PN.rx).expression = HX + "s*Math.sin(time*.53)*.5"; T(w, PN.rz).expression = HX + "z+s*Math.sin(time*.88)*.42"; T(w, PN.s).setValue([102.6, 102.6, 100]);
-var FL = [[1, 540, 1000, 85, [1, .8, .5]], [5, 540, 1090, 60, [1, .8, .5]], [19, 540, 700, 95, [1, .85, .5]], [20, 560, 560, 70, [1, .85, .5]], [22, 540, 820, 80, [1, .85, .5]], [24, 540, 1040, 100, [1, .88, .6]], [25, 540, 1000, 70, [1, .88, .6]]];
+var FL = [[1, 540, 1000, 85, [1, .8, .5]], [5, 540, 1090, 60, [1, .8, .5]], [19, 540, 700, 95, [1, .85, .5]], [20, 560, 560, 70, [1, .85, .5]], [22, 540, 820, 80, [1, .85, .5]], [28, 540, 1040, 100, [1, .88, .6]], [29, 540, 1000, 70, [1, .88, .6]]];
 for (i = 0; i < FL.length; i++) { var q = FL[i], tc = CUT[q[0]] * FR, gl = img(M, "glow.png", { p: [q[1], q[2]], s: [[tc - .30, [50, 50]], [tc + .02, [330, 430]], [tc + .60, [480, 640]]], o: [[tc - .30, 0], [tc + .02, q[3]], [tc + .60, 0]], blend: "SCREEN", "in": tc - .30, out: tc + .62, name: "flare " + q[0], mb: false }); fx(gl, "ADBE Tint", { 1: [0, 0, 0], 2: q[4], 3: 40 }); }
 function pulse(t, col, op, d) { solid(M, col, { o: [[t, op], [t + d, 0]], blend: "SCREEN", "in": t, out: t + d + FR, e: 30, mb: false, name: "pulse" }); }
-pulse(30.70, [1, .95, .85], 38, .3); pulse(43.25, [1, .85, .55], 22, .5);
+pulse(30.70, [1, .95, .85], 38, .3); pulse(27.25, [1, .85, .6], 26, .4); pulse(35.76, [1, .85, .55], 30, .4); pulse(37.5, [1, .85, .55], 22, .5);
 function wave(t, p, tilt, d, op, big) { var c = comp("wave" + t, d + .1), l = img(c, "ring.png", { d3: true, p: [p[0], p[1], 0], rx: tilt, s: [[0, [6, 6, 100]], [d, [big, big, 100]]], o: [[0, op], [d * .45, op * .6], [d, 0]], blend: "ADD" }), g = M.layers.add(c); g.startTime = t; g.blendingMode = BlendingMode.SCREEN; g.motionBlur = false; K(T(l, PN.s), [[0, [6, 6, 100]], [d, [big, big, 100]]], 0); }
 wave(32.0, [540, 1560], 76, 1.0, 55, 420);
 var G = M.layers.addSolid([0, 0, 0], "GRADE", W, H, 1); G.adjustmentLayer = true; G.motionBlur = false; fx(G, "ADBE Brightness & Contrast 2", { 1: 4, 2: 8 }); fx(G, "ADBE Tint", { 1: [.018, .016, .036], 2: [1, .98, .94], 3: 8 });

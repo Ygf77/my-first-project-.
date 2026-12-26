@@ -1,8 +1,10 @@
 """Every shot in its world: puppet frames + pictures with real depth, light, dust. comp.py RENDERS OUT [name ...]   clips carry 8 mirrored frames before and after for the edit"""
 import sys, os, json, cv2, numpy as np, subprocess as sp, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/../art/'; RD, OUT = sys.argv[1:3]; WANT = sys.argv[3:]; W, H, PAD = 1080, 1920, 8; os.makedirs(OUT, exist_ok=True); cv2.setNumThreads(2)
-CUT = [('curtain', 0), ('city', 36), ('crowd', 72), ('palace', 102), ('sea', 132), ('smile', 156), ('meet', 186), ('old1', 252), ('ask', 300), ('old2', 342), ('masks', 414), ('who', 486), ('old3', 528), ('climb', 558), ('hands', 618), ('mine', 654), ('snip', 720), ('fall', 750), ('broken', 816), ('whole', 864), ('carve', 918), ('eyes', 996), ('walk', 1038), ('crowd2', 1104), ('world', 1134), ('title', 1254), ('', 1338)]
-TALK = json.load(open(HERE + '/talk.json')) if os.path.exists(HERE + '/talk.json') else dict(old1=[(.35, 1.1)], old2=[(.25, .6), (1.0, 2.5)], old3=[(.25, .9)])
+# name of the shot, first frame in the film, which picture function, its first own frame, its speed. Timed to the song.
+CUT = [('curtain', 0), ('city', 36), ('crowd', 72), ('palace', 102), ('sea', 132), ('smile', 156), ('meet', 186), ('old1', 258), ('ask', 306), ('old2', 342), ('masks', 414), ('who', 480), ('old3', 528), ('climb', 552), ('hands', 618), ('mine', 654), ('snip', 720), ('fall', 750), ('broken', 804), ('whole', 828, 'whole', 0, 1.8), ('carve', 858, 'carve', 0, 1.86), ('eyes', 900, 'eyes', 0, 1.3), ('walk', 930, 'walk', 0, .84),
+       ('b1', 1008, 'smile', 6, 1), ('b2', 1032, 'palace', 6, 1), ('b3', 1056, 'mine', 30, 1), ('b4', 1080, 'crowd', 0, 1), ('crowd2', 1104), ('world', 1200, 'world', 0, .87), ('title', 1338), ('', 1422)]
+TALK = dict(old1=[(.47, .63), (.68, .92), (.94, 1.36)], old2=[(.09, .36), (.55, 1.03), (1.05, 1.40), (1.44, 1.72), (1.75, 2.5)], old3=[(.12, .58)])      # when his jaw moves: the words of the sung take
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); ease = lambda x: (lambda x: x * x * (3 - 2 * x))(np.clip(x, 0, 1)); G = lambda x, s: np.exp(-(x / s) ** 2); bl = lambda a, s: cv2.GaussianBlur(a, (0, 0), s) if s > 0 else a
 def small(a, s): return cv2.resize(bl(cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA), s / 4), (W, H), interpolation=cv2.INTER_LINEAR)
 IM = {}
@@ -44,8 +46,8 @@ def curtain(f, t, n):
     k = ease((t - .15) / 1.05); im = art('stage'); y0, y1 = int(.487 * 2048), int(.868 * 2048); o = im.copy(); w, h = 1152, y1 - y0; inn = cv2.resize(dance('city', f, t)[int(.10 * H):int(.955 * H)], (int(1152 * .70), int(1152 * .70 * (.855 * H) / W))); ih, iw = inn.shape[:2]; back = np.zeros((h, w, 3), 'f4'); ox = (w - iw) // 2; q = inn[ih - h:, :] if ih >= h else cv2.resize(inn, (iw, h)); bl_ = cv2.GaussianBlur(cv2.resize(q, (w, h)), (0, 0), 30) * .45; back[:] = bl_; ex = np.clip(np.minimum(np.arange(iw), np.arange(iw)[::-1]) / 60., 0, 1)[None, :, None]; back[:, ox:ox + iw] = back[:, ox:ox + iw] * (1 - ex) + q * ex; fd = np.clip((h - np.arange(h)) / 70., 0, 1)[:, None, None]; back = back * fd + im[y0:y1] * (1 - fd) * np.array([.8, .8, .8]); band = im[y0:y1]; g = .515; X = np.arange(w) / w; L = g * (1 - .84 * k); R_ = 1 - (1 - g) * (1 - .84 * k); u = np.where(X < L, X / max(L, 1e-3) * (g - .035), np.where(X > R_, 1 - (1 - X) / max(1 - R_, 1e-3) * (1 - g - .035), -1)).astype('f4'); fold = 1 + .20 * k * np.sin(u * 120)
     ux, vy = np.meshgrid(u * w, np.arange(h, dtype='f4')); cur = cv2.remap(band, ux.astype('f4'), vy.astype('f4'), cv2.INTER_LINEAR) * fold[None, :, None]; m = (u >= 0).astype('f4'); m = cv2.GaussianBlur(np.tile(m, (h, 1)), (0, 0), 2.0)[..., None]; e = np.clip(cv2.GaussianBlur(np.tile((u >= 0).astype('f4'), (h, 1)), (0, 0), 24), 0, 1)[..., None]; band2 = back * (1 - .55 * e) * (1 - m) + cur * m; ft = np.clip((np.arange(h) / h - .955) / .02, 0, 1)[:, None, None]; o[y0:y1] = band2 * (1 - ft * .0); return lit(view(o, .5, .60 + .02 * k, 1.12 + .22 * ease(t / 1.5)), beam(.51, 0, .03, .12, .7), t, 90)
 def crowd(f, t, n, off=False):
-    o = view(art('crowd'), .5, .60 - .04 * t, 1.10 + .10 * t, depth('crowd'), 26 * np.sin(t * .9), -14 * t); fl = 1 + .05 * np.sin(t * 9) + .03 * np.sin(t * 23); o = o * fl * 1.08
-    if off: o = o * (1 - .93 * np.clip((t - .10 - np.clip(yy / H, 0, 1) * .80) / .10, 0, 1))[..., None]
+    o = view(art('crowd'), .5, (.60 - .04 * t) if not off else .60 - .010 * t, 1.10 + (.10 if not off else .075) * t, depth('crowd'), 26 * np.sin(t * .9), -14 * t); fl = 1 + .05 * np.sin(t * 9) + .03 * np.sin(t * 23); o = o * fl * 1.08
+    if off: q = np.floor(t * 2) / 2 + .5 * np.clip((t * 2 % 1) * 6, 0, 1); o = o * (1 - .94 * np.clip((q - .35 - np.clip(yy / H, 0, 1) * 3.05) / .16, 0, 1))[..., None]
     return lit(o, beam(.5, 0, .3, .5, .5), t, 90, k=.03, du=.4)
 def smile(f, t, n): b = bl(view(art('set'), .5, .30, 1.9), 13) * .85; return lit(over(b, pup('smile', f)), beam(.5, 0, .2, .4, .7), t, 60, k=.05)
 LAMP = lambda t: 1 + .06 * np.sin(t * 7.3) + .05 * np.sin(t * 12.1 + 1) + .03 * np.sin(t * 21)
@@ -92,7 +94,7 @@ def carve(f, t, n): b = bl(view(art('bench'), .52 - .02 * t, .34, 1.8, depth('be
 def eyes(f, t, n): b = bl(view(art('bench'), .5, .30, 2.1 + .05 * t), 14); return lit(over(b, pup('eyes', f)), beam(.55, 0, .16, .34, .8), t, 160, GOLD, .08, .8)
 def walk(f, t, n): b = view(art('set'), .5, .5, 1.); k = np.clip(1 - .30 * t, .2, 1); o = over(b * k * 1.05, pup('walk', f)); return lit(o, beam(.51, 0, .05, .20, .8 * k), t, 120)
 def worldy(f, t, n):
-    k = ease(t / 4.4); z = 3.3 * (1.06 / 3.3) ** k; cx = .56 + (.5 - .56) * k; cy = .85 + (.5 - .85) * k; w = art('world'); o = view(w, cx, cy, z, depth('world'), 10 * np.sin(t * .5), 0); p = pup('free', (t * 24) % 23); ph = 300 / 2048; fx, fy = .775, .945; Z = z / 1.0667; X = W / 2 + (fx - cx) * 1152 * Z; Y = H / 2 + (fy - cy) * 2048 * Z; s = 285 * Z / (H * 4.1 / 16.8); foot = H / 2 + 2.6 / 16.8 * H; q = cv2.warpAffine(p, np.float32([[s, 0, X - W / 2 * s], [0, s, Y - foot * s]]), (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR); q[..., :3] *= np.array([.50, .62, .78]); sh = cv2.warpAffine(q[..., 3], np.float32([[1, .9, -.9 * Y], [0, .16, Y * .84]]), (W, H)); o = o * (1 - .45 * bl(sh, 3 * s + 1))[..., None]; o = over(o, q)
+    k = ease(t / 4.7); z = 3.3 * (1.06 / 3.3) ** k; cx = .56 + (.5 - .56) * k; cy = .85 + (.5 - .85) * k; w = art('world'); o = view(w, cx, cy, z, depth('world'), 10 * np.sin(t * .5), 0); p = pup('free', (t * 24) % 23); ph = 300 / 2048; fx, fy = .775, .945; Z = z / 1.0667; X = W / 2 + (fx - cx) * 1152 * Z; Y = H / 2 + (fy - cy) * 2048 * Z; s = 285 * Z / (H * 4.1 / 16.8); foot = H / 2 + 2.6 / 16.8 * H; q = cv2.warpAffine(p, np.float32([[s, 0, X - W / 2 * s], [0, s, Y - foot * s]]), (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR); q[..., :3] *= np.array([.50, .62, .78]); sh = cv2.warpAffine(q[..., 3], np.float32([[1, .9, -.9 * Y], [0, .16, Y * .84]]), (W, H)); o = o * (1 - .45 * bl(sh, 3 * s + 1))[..., None]; o = over(o, q)
     r = np.random.default_rng(5); B = np.zeros((H, W), 'f4')
     for i in range(16): bx, by, v = r.uniform(-.2, 1.), r.uniform(.10, .46), r.uniform(.02, .05); x = W / 2 + (bx + v * t - cx) * 1152 * Z; y = H / 2 + (by - .004 * t - cy) * 2048 * Z; a = (4 + 5 * v * 20) * Z; fl = np.sin(t * 9 + i); [cv2.line(B, (int(x), int(y)), (int(x + q_ * a), int(y - a * .45 * fl)), .75, 2, cv2.LINE_AA) for q_ in (-1, 1)]
     o = o * (1 - bl(B, .7) * .8)[..., None]; sx, sy = W / 2 + (.51 - cx) * 1152 * Z, H / 2 + (.545 - cy) * 2048 * Z; return lit(o + (G(np.hypot(xx - sx, yy - sy), 520 * Z) * (.07 + .13 * k))[..., None] * np.array([.45, .78, 1.]), np.ones((H, W), 'f4') * .5, t, 90, GOLD, .0, .35)
@@ -104,9 +106,10 @@ if __name__ == '__main__':
     if WANT and WANT[0] == 'still':
         for q in WANT[1:]: n, f = q.split(':'); cv2.imwrite(f'{OUT}/{n}_{int(f):03d}.jpg', cv2.resize((frame(n, int(f)) * 255).astype('u1'), (540, 960), interpolation=cv2.INTER_AREA))
         sys.exit()
-    for i, (n, a) in enumerate(CUT[:-1]):
+    for i, e in enumerate(CUT[:-1]):
+        n, a = e[:2]; fn, f0, v = e[2:] if len(e) > 2 else (n, 0, 1)
         if WANT and n not in WANT: continue
         N = CUT[i + 1][1] - a; fr = []; p = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,setsar=1', '-c:v', 'libx264', '-crf', '12', '-g', '8', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', f'{OUT}/{i:02d}.mp4'], stdin=sp.PIPE)
-        for f in range(N): fr.append((frame(n, f) * 255).astype('u1'))
+        for f in range(N): fr.append((frame(fn, f0 + f * v) * 255).astype('u1'))
         for k in range(-PAD, N + PAD): m = abs(k); m = 2 * N - 1 - m if m >= N else m; p.stdin.write(fr[min(max(m, 0), N - 1)].tobytes())
         p.stdin.close(); p.wait(); print(n, N)
