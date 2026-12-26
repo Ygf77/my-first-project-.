@@ -42,6 +42,20 @@ def head(name, tex, mats=None, w=.185, h=.31, relief=.10):
     o = mesh(name, V, F, [bk, mt]); u = o.data.uv_layers.new(name='u'); vi = np.zeros(len(o.data.loops), 'i4'); o.data.loops.foreach_get('vertex_index', vi); u.data.foreach_set('uv', np.array(UV, 'f4')[vi].ravel())
     for f in o.data.polygons: c = np.mean([V[k] for k in f.vertices], axis=0); f.material_index = 1 if c[1] < -.012 else 0
     return o
+def newface(name='face', w=.185, h=.31, relief=.125):
+    """the face she carves herself: a blank egg of wood that turns, stroke by stroke, into art/face_tex.png. Returns object, set(p) with p from 0 to 1"""
+    n, m = 140, 180; V0 = []; V1 = []; UV = []; G = lambda a, b: math.exp(-(a / b) ** 2)
+    for j in range(m + 1):
+        a = math.pi * j / m
+        for i in range(n):
+            b = 2 * math.pi * i / n; z = math.cos(a); chin = 1 - .20 * max(0, -z) ** 1.6; x = math.sin(a) * math.cos(b) * chin; y = math.sin(a) * math.sin(b); f = max(0, -y); ax = abs(x)
+            nose = G(x, .10 + .06 * max(0, min(1, (.2 - z) / .5))) * max(0, min(1, (.36 - z) / .62)) * (1 if z > -.36 else G(z + .36, .055)); brow = G(ax - .50, .34) * G(z - .33, .10) * .34 + G(x, .3) * G(z - .36, .12) * .16; eye = -G(ax - .55, .22) * G(z - .11, .12) * .36 + G(ax - .56, .13) * G(z - .10, .055) * .20; ck = G(ax - .60, .22) * G(z + .16, .20) * .20; lip = G(x, .32) * (G(z + .485, .035) + .9 * G(z + .575, .04)) * .20 - G(x, .34) * G(z + .53, .016) * .12; ch = G(x, .3) * G(z + .84, .12) * .16
+            d = (nose + brow + eye + ck + lip + ch) * relief * min(1, f * 1.7); V0.append((x * w * .97, y * w * 1.02, z * h * .98)); V1.append((x * w, y * w * 1.06 - d, z * h)); UV.append((.5 + x * .478, 1 - max(4, min(2040, 957 - z * 1010)) / 2048))
+    F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m) for i in range(n)]; mt = wood((.86, .70, .47), (.70, .50, .28), .5, 1.4, 'blank'); t = mt.node_tree; p = t.nodes['Principled BSDF']; N = t.nodes.new; L = t.links.new; q = N('ShaderNodeTexImage'); q.image = bpy.data.images.load(ART + 'face_tex.png'); at = N('ShaderNodeAttribute'); at.attribute_name = 'cut'; old = p.inputs['Base Color'].links[0].from_socket; mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(at.outputs['Fac'], mx.inputs[0]); L(old, mx.inputs[6]); L(q.outputs[0], mx.inputs[7]); L(mx.outputs[2], p.inputs['Base Color'])
+    o = mesh(name, V0, F, [mt]); u = o.data.uv_layers.new(name='u'); vi = np.zeros(len(o.data.loops), 'i4'); o.data.loops.foreach_get('vertex_index', vi); u.data.foreach_set('uv', np.array(UV, 'f4')[vi].ravel()); A0, A1 = np.array(V0, 'f4'), np.array(V1, 'f4'); at_ = o.data.attributes.new('cut', 'FLOAT', 'POINT'); rr = np.random.default_rng(4); C = rr.uniform(-1, 1, (90, 2)) * [.9, .95]; C = C[np.argsort(-C[:, 1] + rr.normal(0, .35, 90))]; nx, nz = A1[:, 0] / w, A1[:, 2] / h; own = np.argmin((nx[:, None] - C[:, 0]) ** 2 + (nz[:, None] * 1.3 - C[:, 1] * 1.3) ** 2, axis=1) / 90.; fr = np.clip(-A1[:, 1] / w * 3, 0, 1)
+    def set_(p):
+        k = np.clip((p * 1.12 - own) / .12, 0, 1); o.data.vertices.foreach_set('co', (A0 + (A1 - A0) * k[:, None]).ravel()); at_.data.foreach_set('value', (k * fr).astype('f4')); o.data.update()
+    set_(0.); return o, set_
 LIMB = lambda L, a, b, c: [(.0, .02), (a * .7, .0), (a, -.05), (b, -L * .45), (c, -L + .04), (c * .7, -L), (0, -L - .01)]
 class Puppet:
     J = dict(neck=(0, 0, 3.40), sho=(.262, 0, 3.27), waist=(0, 0, 2.90), hip=(.165, 0, 2.42)); U, FA, TH, SH = .60, .56, 1.02, 1.32

@@ -1,0 +1,5 @@
+import cv2,numpy as np
+A='/home/user/my-first-project-./law-25/art/';im=cv2.imread(A+'old.jpg');h,w=im.shape[:2]
+m=np.full((h,w),cv2.GC_PR_BGD,'u1');m[:, :90]=0;m[:900,:300]=0;m[:, 1090:]=0;m[150:1950,430:900]=cv2.GC_PR_FGD;cv2.ellipse(m,(585,290),(150,240),0,0,360,1,-1);cv2.rectangle(m,(470,560),(900,1150),1,-1);cv2.rectangle(m,(240,1240),(960,1750),1,-1)
+b=np.zeros((1,65));f=np.zeros((1,65));cv2.grabCut(im,m,None,b,f,7,cv2.GC_INIT_WITH_MASK);a=((m==1)|(m==3)).astype('u1');n,l,st,_=cv2.connectedComponentsWithStats(a);a=(l==1+st[1:,4].argmax()).astype('u1');a=cv2.morphologyEx(a,cv2.MORPH_CLOSE,np.ones((15,15)));yy,xx=np.mgrid[0:h,0:w];el=((xx-612)/186.)**2+((yy-196)/190.)**2<1;a[(yy<150)&(~el)&(xx<630)]=0;a[(yy<150)&el&(xx<630)]=1;a[(yy<60)&(xx>740)]=0;a=cv2.morphologyEx(a,cv2.MORPH_OPEN,np.ones((21,21)));a=cv2.erode(a,np.ones((3,3)));a=cv2.GaussianBlur(a.astype('f4'),(0,0),1.6)
+cv2.imwrite(A+'old_cut.png',np.dstack([im,(a*255).astype('u1')]));v=im*a[...,None]+np.array([90,140,60])*(1-a[...,None]);cv2.imwrite('/tmp/claude-0/s/007198221918/scratchpad/law/oc.png',v)
