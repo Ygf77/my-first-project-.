@@ -48,6 +48,9 @@ The idea: **pictures say how things look, text says what happens.** All designs 
 - **Lock what drifts.** Repeat, at the end of each part, the counts and states that must hold: how many people, one sword, hat on, which hand, no lettering.
 - **Same style block, word for word, in every prompt.** Line, colour, shadow, light, frame rate feel, what it must not look like.
 
+- **Write what should be there.** Positive wording: "the street is deserted", "screens glow blank", "she keeps walking", instead of lists of "no" and "never". Turn every ban into the picture that replaces it.
+- **Draw every world first.** One picture for each place in the film, not only the first one, and look at them side by side before paying for video.
+
 Length: the article's 22-40 s fight prompts run about 5,200-6,100 words with 19-26 shots; a quiet 23-25 s scene about 2,100-2,600 words and 6-10 shots; a 4-5 s insert 1,000-1,900 words. Long is fine for Kling 4.5. Do not assume it for other models.
 
 ## Models (checked 26 Dec 2026; check again before quoting)
