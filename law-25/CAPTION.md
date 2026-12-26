@@ -14,3 +14,16 @@ A film by TAIT
 #48lawsofpower #law25 #shortfilm #aifilm #stopmotion
 
 First comment: Which law should I film next? Drop a number from 1 to 48 👇
+
+# Teaser caption (cover: cover-teaser.jpg)
+
+Someone is holding the strings. 🎭
+Look up.
+
+Tomorrow. LAW 25.
+
+Sound on 🎧
+
+#48lawsofpower #law25 #shortfilm #aifilm #stopmotion
+
+First comment: Whose hands do you think they are? 👇

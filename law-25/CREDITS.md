@@ -15,3 +15,4 @@ Carve your face! Choose your name! / Walk off the stage, step out of the frame! 
 - Sound effects: 28 recordings from the Epidemic Sound library through Higgsfield, licensed for this video (the files themselves are not in this repo), and synthesised hits, strings and shimmers.
 - Idea: Law 25 of "The 48 Laws of Power" by Robert Greene, in our own words and story.
 - Reel version (`law-25-reel.mp4`, 62 s): a 2.75 s opening, `comp/hook.jsx`, `src/hook.py`, `src/hook_song.py`. Covers: `src/cover.py`, Blender shot `cover`.
+- Teaser (`teaser.mp4`, 11.4 s): `comp/tease.jsx`, `src/tease.py`, `src/tease_song.py`.
