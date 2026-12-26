@@ -36,9 +36,9 @@ def curve(w, depth, a=.12, r=.3):
 ir = R.normal(0, 1, (int(2.2 * SR), 2)) * np.exp(-T(2.2) * 3)[:, None]; ir = flt(ir, 4800); ir /= np.sqrt((ir ** 2).sum(0)); j = int(19.4 * SR); wet[j:int(19.77 * SR)] += mus[j:int(19.77 * SR)] * .35
 j = int(48.4 * SR); wet[j:int(49.02 * SR)] += voc[j:int(49.02 * SR)] * .3
 rev = np.stack([fftconvolve(wet[:, c], ir[:, c])[:len(wet)] for c in (0, 1)], 1) * .5
-K = curve([(8.4, 17.3), (26.5, 29.9), (32.5, 36.9), (40, 48.8)], -5)        # film noises make room for the singing
+sung = [(8.4, 16.9), (26.8, 29.2), (33.4, 36.8), (40.4, 42.2), (43.1, 47.3), (47.8, 48.8)]; K = curve(sung, -9)        # film noises make room for the singing
 film = np.pad(flt(F, 70, 'high'), ((0, SR * 4), (0, 0))) * K
-mix = (mus * dB(-1.5) * curve(say, -9) + voc * dB(.5) + fx * .55 + rev + film * dB(3.5))[:N]; mix = np.tanh(mix * .85); z = int(.12 * SR); mix[-z:] *= np.linspace(1, 0, z)[:, None]
+mix = (mus * dB(-1.5) * curve(say, -9) * curve(sung[1:], -3) + voc * dB(3) + fx * .55 + rev + film * dB(3.5))[:N]; mix = np.tanh(mix * .85); z = int(.12 * SR); mix[-z:] *= np.linspace(1, 0, z)[:, None]
 wavfile.write(sys.argv[2], SR, (mix / np.abs(mix).max() * .89 * 32767).astype('i2'))
 h = SR // 2; r = 20 * np.log10(np.sqrt((mix[:len(mix) // h * h].reshape(-1, h, 2) ** 2).mean((1, 2))) + 1e-6)
 for i in range(0, len(r), 12): print(f'{i / 2:5.1f}', ' '.join('%4d' % v for v in r[i:i + 12]))
