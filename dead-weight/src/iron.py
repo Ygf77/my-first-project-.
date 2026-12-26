@@ -113,12 +113,12 @@ elif job == 'title':
             for i, (ob, h, d) in enumerate(LL): ob.matrix_world = B @ Matrix.Translation(h) @ Euler((.06 + wob(t, .05, 9, i) * math.exp(-max(0, t) * 3), 0, 0)).to_matrix().to_4x4()
             for k, c in enumerate(ch): p = B @ Vector(((-1, 1)[k] * (w1 / 2 - .36), .46, -.02)); lay(c, lambda q, p=p, k=k: p + Vector((wob(q + t * 4, .02, 2, k), min(q, top), 0 if q < top else -(q - top) * .3)), .19)
         t = (f - 1313) / 24; W_.data.energy = 1500 * math.exp(-((t - 1.35) / .42) ** 2); W_.location = (-9 + 13.3 * t / 1.35 * .7, 1, 4.5); u = cl((f - 1378) / 13); K.data.energy = J.data.energy = 760 * (1 - u) ** 2
-elif job == 'y26':   # the old year hangs behind him in the room, rusty
-    A, Z = 25, 49; sky((.0, .012, .006), (.16, .34, .18), .9); m = metal((.30, .31, .31), .32, .9, (.20, .065, .025)); light((-6, 1, 3), (.25, 1, .35), 760); light((5, 3, 3), (.2, .45, 1), 520); light((0, 5, 1), (.8, .9, .8), 220); L, wd = word('2026', 2.7, [m], .26, 1.2); C = [chain(12, m, .22) for _ in (0, 1)]
+elif job == 'y26':   # the old year hangs in the room with him, rusty
+    A, Z = 25, 49; sky((.0, .012, .006), (.16, .34, .18), .9); m = metal((.30, .31, .31), .32, .9, (.20, .065, .025)); light((-6, 1, 3), (.25, 1, .35), 760); light((5, 3, 3), (.2, .45, 1), 520); light((0, 5, 1), (.8, .9, .8), 220); L, wd = word('2026', 1.75, [m], .22, 1.2); C = [chain(12, m, .17) for _ in (0, 1)]
     def pose(f):
-        t = (f - 27) / 24; B = Matrix.Translation((-.45, .28 + drop(t, 4.6, .12), .25 * t)) @ Euler((0, wob(t, .05, 2.0), wob(t, .03, 7) * math.exp(-max(0, t) * 2.4))).to_matrix().to_4x4()
+        t = (f - 27) / 24; B = Matrix.Translation((-1.55, .62 + drop(t, 4.2, .12), .25 * t)) @ Euler((0, wob(t, .05, 2.0), wob(t, .03, 7) * math.exp(-max(0, t) * 2.4))).to_matrix().to_4x4()
         for i, (ob, h, d) in enumerate(L): ob.matrix_world = B @ Matrix.Translation(h) @ Euler((.05 + wob(t, .05, 9, i) * math.exp(-max(0, t) * 3), 0, 0)).to_matrix().to_4x4()
-        for k, c in enumerate(C): p = B @ Vector(((-1, 1)[k] * (wd / 2 - .62), .86, 0)); lay(c, lambda q, p=p, k=k: p + Vector((wob(q + t * 5, .03, 2, k), q, -.05)), .22)
+        for k, c in enumerate(C): p = B @ Vector(((-1, 1)[k] * (wd / 2 - .42), .56, 0)); lay(c, lambda q, p=p, k=k: p + Vector((wob(q + t * 5, .03, 2, k), q, -.05)), .17)
 elif job == 'y26b':   # "That was 2026."
     A, Z = 582, 636; sky((.35, .36, .42), (1., .98, .95), 1.0); m = metal((.26, .26, .28), .30, .9, (.20, .065, .025)); light((3, 4, 5), (1, .95, .9), 700); light((-5, 1, 3), (.6, .75, 1), 420); L, wd = word('2026', 2.35, [m], .28, 1.1); C = [chain(12, m, .20) for _ in (0, 1)]
     INK = []

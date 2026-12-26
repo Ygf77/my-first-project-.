@@ -207,7 +207,7 @@ def bloom(x,ks):
     o=0
     for k,g in ks: s=cv2.resize(x,(w//k,h//k),interpolation=cv2.INTER_AREA);o=o+g*cv2.resize(cv2.GaussianBlur(s,(0,0),2.4),(w,h),interpolation=cv2.INTER_CUBIC)
     return o
-JOB=dict(weight=(824,866),chain=(390,419),down=(1084,1128),rise=(966,1016),hall=(1170,1224),title=(1440,1521),y26=(25,47),y26b=(582,632),y27=(1116,1168),lock=(1366,1414));TINT=dict(weight=(1.,.8,.5),chain=(1.,.2,.35),down=(1.,.9,.8),rise=(1.,.45,.1),hall=(1.,.8,.4),title=(.6,.7,1.));BEHIND=dict(y26=.62,y27=.55)
+JOB=dict(weight=(824,866),chain=(390,419),down=(1084,1128),rise=(966,1016),hall=(1170,1224),title=(1440,1521),y26=(25,47),y26b=(582,632),y27=(1116,1168),lock=(1366,1414));TINT=dict(weight=(1.,.8,.5),chain=(1.,.2,.35),down=(1.,.9,.8),rise=(1.,.45,.1),hall=(1.,.8,.4),title=(.6,.7,1.));BEHIND=dict(y27=.55,y26b=.075)
 def him(lin,f):   # the man in the golden hall: whatever is not gold, in the middle
     im=np.clip(lin,0,1)**(1/2.2);b=float(np.interp(f,(1173,1189,1204),(430,260,120)));k=((im[...,0]-im[...,2]<.30)&(np.abs(XX-960)<b)).astype('u1');e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));k=cv2.morphologyEx(cv2.morphologyEx(k,cv2.MORPH_OPEN,e(5)),cv2.MORPH_CLOSE,e(int(max(9,b*.09))|1));n,l,st,ce=cv2.connectedComponentsWithStats(k);m=np.zeros_like(k)
     for i in range(1,n):
@@ -223,7 +223,7 @@ def big(lin,E_,t,D,IR):
         c=(r[...,2::-1])**2.2;c=c**.80*1.45 if j=='title' else c;sk=shake(t) if j!='title' else np.array([0.,-92.]);Mx=np.float32([[1,0,sk[0]],[0,1,sk[1]]]);A=cv2.warpAffine(A,Mx,(w,h));c=cv2.warpAffine(c,Mx,(w,h));c=np.clip((c-.18)*1.28+.18,0,4) if j not in('rise','hall','y27') else c
         o=1.
         if j=='hall': o=1-him(lin,f)
-        elif j in BEHIND and D is not None: o=1-np.clip((D-BEHIND[j])/.07,0,1)
+        elif j in BEHIND and D is not None: o=1-np.clip((D-BEHIND[j])/(.07 if j=='y27' else .03),0,1)*(1 if j!='y26b' else 1-np.clip((f-599)/5,0,1))
         if j=='hall':   # the floor is a mirror
             ys=np.where(A.max(1)>.3)[0]
             if len(ys): yb=int(ys.max());n=min(yb,h-1-yb);m=np.zeros_like(A);m[yb+1:yb+1+n]=A[yb-n:yb][::-1];cc=np.zeros_like(c);cc[yb+1:yb+1+n]=c[yb-n:yb][::-1];m=cv2.GaussianBlur(m,(0,0),3)*np.clip(1-(YY-yb)/(.8*n+1),0,1)*.34*o;lin[:]=lin*(1-m[...,None])+cc*m[...,None]
