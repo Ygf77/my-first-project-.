@@ -1,5 +1,5 @@
-"""Cut takes together before finishing. assemble.py EDL.json OUT.mp4 WORK
-EDL: {"src": {"A": path}, "cuts": [[src, in, out, look?]]}; look: "up" sharpen a small take, "crimson" also move its pinks to the ballroom's red."""
+"""Cut takes together before finishing. assemble.py EDL.json OUT.mkv WORK EVENTS.json
+EDL: {"src": {"A": path}, "cuts": [[src, in, out, look?, {speed, crop, audio}?]], "hits": [[src, time, strength]], "smooth": [[src, in, out]]}; look: "up" sharpen a small take, "crimson" also move its pinks to the ballroom's red."""
 import sys, json, subprocess as sp, numpy as np, os
 E = json.load(open(sys.argv[1])); out, W = sys.argv[2:4]; os.makedirs(W, exist_ok=True)
 def lut(path):
@@ -13,14 +13,21 @@ def lut(path):
 lut(W + '/c.cube')
 UP = 'scale=1920:1080:flags=lanczos,unsharp=9:9:1.1:5:5:0,unsharp=3:3:0.7,eq=contrast=1.06'
 def one(k):
-    i, (s, a, b, *l) = k; l = l[0] if l else ''
-    v = {'': 'scale=1920:1080:flags=lanczos', 'up': UP, 'crimson': UP + f',lut3d={W}/c.cube'}[l]; d = round((b - a) * 24) / 24
-    f = f'{W}/{i:02d}.mkv'
-    sp.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.4f}', '-i', E['src'][s], '-t', f'{d:.4f}', '-vf', v + ',fps=24,setsar=1', '-af', f'aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{d:.4f},afade=t=in:d=0.008,afade=t=out:st={d - .012:.4f}:d=0.012',
+    i, (s, a, b, *l) = k; o = l[1] if len(l) > 1 else {}; l = l[0] if l else ''; q = o.get('speed', 1); au = o.get('audio', a)
+    v = {'': 'scale=1920:1080:flags=lanczos', 'up': UP, 'crimson': UP + f',lut3d={W}/c.cube'}[l]; v = (f"crop={o['crop']}," if 'crop' in o else '') + v; d = round((b - a) / q * 24) / 24
+    f = f'{W}/{i:02d}.mkv'; P = E['src'][s]
+    sp.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.4f}', '-i', P, '-ss', f'{au:.4f}', '-i', P, '-map', '0:v', '-map', '1:a', '-t', f'{d:.4f}', '-vf', f'setpts=PTS/{q},' + v + ',fps=24,setsar=1',
+            '-af', f'atempo={q},aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{d:.4f},afade=t=in:d=0.012,afade=t=out:st={d - .02:.4f}:d=0.02',
             '-c:v', 'libx264', '-crf', '8', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', f], check=True); return f, d
 from concurrent.futures import ThreadPoolExecutor
-R = list(ThreadPoolExecutor(3).map(one, enumerate(E['cuts'])))
-open(W + '/l.txt', 'w').write(''.join(f"file '{f}'\n" for f, _ in R)); t = 0
-sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', W + '/l.txt', '-c', 'copy', out], check=True)
-for (f, d), c in zip(R, E['cuts']): print(f'{t:6.2f}  {d:5.2f}  {c}'); t += d
-print('total', round(t, 2))
+R = list(ThreadPoolExecutor(3).map(one, enumerate(E['cuts']))); n = len(R)
+sp.run(['ffmpeg', '-v', 'error', '-y'] + [x for f, _ in R for x in ('-i', f)] + ['-filter_complex', ''.join(f'[{i}:v][{i}:a]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]', '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '8', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', out], check=True)
+# hits and smooth stretches are written in source time; turn them into film time for post.py
+t = 0; hits = []; smooth = []
+for (f, d), (s, a, b, *l) in zip(R, E['cuts']):
+    q = l[1].get('speed', 1) if len(l) > 1 else 1; print(f'{t:6.2f}  {d:5.2f}  {s} {a}-{b} x{q}')
+    hits += [[round(t + (x - a) / q, 3), g] for r, x, g in E.get('hits', []) if r == s and a <= x < b]
+    smooth += [[t + max(0, (x - a) / q), t + min(d, (y - a) / q)] for r, x, y in E.get('smooth', []) if r == s and x < b and y > a]; t += d
+twos = []; p = 0
+for x, y in sorted(smooth): twos += [[p, x]] if x > p else []; p = max(p, y)
+json.dump({'twos': twos + [[p, t + 1]], 'dots': E.get('dots', .2), 'hits': hits}, open(sys.argv[4], 'w')); print('total', round(t, 2), hits)
