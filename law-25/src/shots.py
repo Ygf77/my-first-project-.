@@ -134,6 +134,16 @@ elif shot == 'title':    # cut from the same birch
         t = f / 24
         for o, x, z, a, v in LT: u = E3((t - a) / .55); o.hide_render = t < a; o.matrix_world = Matrix.Translation((x + v[0] * .8 * (1 - u), -2.6 * (1 - u) * abs(v[1]) - .03 * sn(t * .4 + x), z + 1.4 * v[2] * (1 - u))) @ Euler((2.4 * v[1] * (1 - u) + .03 * sn(t * .5 + x), 2.0 * v[0] * (1 - u), 1.6 * v[2] * (1 - u))).to_matrix().to_4x4()
         look((-.7 + .4 * t, -11.2 + .22 * t, 3.4), (0, 0, 3.72), 50)
+elif shot == 'cover':    # half the painted smile still on, half already off: the face under it is her own
+    N = 1; P = Puppet(); light('bench'); lamp((-3.2, -4.5, 4.6), (1, .92, .84), 90, 1.2, (0, 0, 3.8)); lamp((2.6, 2.2, 4.6), (1, .60, .22), 300, .8, (0, 0, 3.8)); lamp((2.4, -3.6, 3.9), (1, .74, .46), 85, .7, (.05, 0, 3.8)); F_ = carved(P, 1.); SH_ = shards(P.o['head'], 120, 11)
+    def body(f):
+        P.pose(head=(.02, 0, .04), l_arm=(0, .16, 0), r_arm=(0, .16, 0)); follow(P); H_ = P.o['head'].matrix_world; g = np.random.default_rng(6); [setattr(o, 'hide_render', True) for k_, o in P.strings.items() if k_ != 'head']
+        for o, c in SH_:
+            v = g.normal(0, 1, 3); e = c.x + .004 + .018 * math.sin(c.z * 23) + (.09 if -.115 < c.z < .035 and c.x > -.062 and c.y < 0 else 0); q = max(0., c.x + .06) / .24; o.modifiers['t'].thickness = .012
+            if e < 0: o.matrix_world = H_ @ Matrix.Translation(c * 1.0) @ Matrix.Scale(1.05, 4) @ Matrix.Translation(c * .05)
+            elif c.y > .04: o.hide_render = True
+            else: o.matrix_world = H_ @ Matrix.Translation(c + Vector((.20 + .26 * q + .06 * v[0], -.10 - .22 * q, .10 * v[1] + c.z * .55 + .05))) @ Euler([x * (.5 + 1.1 * q) for x in v]).to_matrix().to_4x4() @ Matrix.Scale(.85, 4)
+        look((0, -2.62, 3.80), (0, 0, 3.74), 66)
 s.render.engine = 'CYCLES'; c = s.cycles; c.samples = 16; c.use_denoising = True; c.max_bounces = 5; c.device = 'CPU'; r = s.render; r.film_transparent = True; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, pct; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4)); r.use_persistent_data = True; s.view_settings.view_transform = 'Standard'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 20
 F = only or list(range(0, N, step))[part::parts]
 for f in F:
