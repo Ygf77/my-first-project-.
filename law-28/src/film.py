@@ -19,7 +19,47 @@ two('bridge',1.75,5.35,250,'THE BRIDGE WAS NEVER','missing',260,ssz=46,gap=.55,k
 two('final',1.0,5.4,250,'IT WAS WAITING FOR THE','first step',215,ssz=43,gap=.75,kind='light')
 o=AT['card'];s_('LAW 28',840,o+.25,o+2.3,sz=70,mat='gold');G('begin','K',330,1080,o+.60,o+2.3,'rise',dust=1)
 '''
-s=s[:i]+EN+s[j:k]+s[m:];s=s.replace("STAR=[(0,540,900)","STAR=[(0,540,700)]\n_=[(0,540,900)",1).replace("if __name__=='__main__': main()","")
+# Arabic: same moments, its own words. Shaped by HarfBuzz; what arrives one by one is each joined piece of a word, so the script never breaks
+# (digits are typed backwards: the shaper gets one right-to-left run)
+AR='''def two(n,a,b,y,small,big,sz=250,dy=255,mat='gold',ssz=88,gap=.42,**k):
+    o=AT[n];s_(small,y,o+a,o+b,sz=ssz,mat=mat);G(big,'K',sz,y+dy,o+a+gap,o+b-.03,k.pop('kind','rise'),mat=mat,dust=1)
+two('foot',.25,2.70,290,'كان هيبدأ','السنة الجاية',250,mat='white')
+two('suit',.35,2.45,1400,'لما يبقى معايا','فلوس',290,275,mat='white')
+two('ring',.30,2.28,1400,'لما هي تبقى','جاهزة',290,275,mat='white')
+two('gtr',.30,2.28,1400,'لما أبقى','شاطر',290,275,mat='white')
+o=AT['two'];s_('مستني إيه؟',300,o+.45,o+2.05,sz=96);s_('الكوبري.',300,o+2.35,o+3.55,sz=100);s_('من إمتى؟',300,o+3.85,o+5.5,sz=100)
+two('creep',.7,3.25,290,'يمكن','بكرة',290,mat='white')
+two('bridge',1.75,5.35,240,'الكوبري ماكانش','غايب',310,gap=.55,kind='land')
+two('final',1.0,5.4,250,'كان مستني','أول خطوة',270,gap=.75,kind='light')
+o=AT['card'];s_('القانون ٨٢',745,o+.25,o+2.3,sz=104,mat='gold');G('ابدأ','K',400,1150,o+.60,o+2.3,'rise',dust=1)
+'''
+ARL='''import uharfbuzz as hb
+class Pen:
+    def __init__(z,x,y,k): z.p=skia.Path();z.x,z.y,z.k=x,y,k
+    def m(z,a): return z.x+a[0]*z.k,z.y-a[1]*z.k
+    def moveTo(z,a): z.p.moveTo(*z.m(a))
+    def lineTo(z,a): z.p.lineTo(*z.m(a))
+    def qCurveTo(z,a,b): z.p.quadTo(*z.m(a),*z.m(b))
+    def curveTo(z,a,b,c): z.p.cubicTo(*z.m(a),*z.m(b),*z.m(c))
+    def closePath(z): z.p.close()
+    def endPath(z): pass
+HF={}
+for a_,f_ in(('K','ArefRuqaa-Bold'),('C7','ReemKufi-wght')):
+    HF[a_]=hb.Font(hb.Face(hb.Blob.from_file_path(f'{ME}/../fonts/{f_}.ttf')))
+    if a_=='C7': HF[a_].set_variations({'wght':600})
+for q in WORDS:
+    F=HF[q['f']];kk=q['sz']/F.face.upem;seg=[];n=0
+    for i,ch in enumerate(q['s']): seg.append(n);n+=ch in ' اأإآدذرزوؤةىء'
+    b_=hb.Buffer();b_.add_str(q['s']);b_.guess_segment_properties();b_.cluster_level=hb.BufferClusterLevel.MONOTONE_CHARACTERS;hb.shape(F,b_);x=0;PP={}
+    for g,p_ in zip(b_.glyph_infos,b_.glyph_positions):
+        pen=Pen(x+p_.x_offset*kk,-p_.y_offset*kk,kk);F.draw_glyph_with_pen(g.codepoint,pen);x+=p_.x_advance*kk
+        if pen.p.isEmpty(): continue
+        z_=seg[g.cluster];PP[z_]=skia.Op(PP[z_],pen.p,skia.PathOp.kUnion_PathOp) if z_ in PP else skia.Simplify(pen.p)
+    L=[(PP[z_],PP[z_].computeTightBounds(),i) for i,z_ in enumerate(sorted(PP))];q['l']=min(b.left() for _,b,_ in L);q['r']=max(b.right() for _,b,_ in L);c=(q['l']+q['r'])/2
+    q['L']=[(p,b.centerX()-c,b.centerY(),b.height(),i,b.centerX()) for p,b,i in L];q['w']=q['r']-q['l'];q['cap']=max(l[3] for l in q['L'])
+[q.update(x=540) for q in WORDS]
+'''
+s=s[:i]+(AR+ARL if LANG=='ar' else EN+s[j:k])+s[m:];s=s.replace("STAR=[(0,540,900)","STAR=[(0,540,700)]\n_=[(0,540,900)",1).replace("if __name__=='__main__': main()","")
 __file__=P+'/lyrics.py';exec(compile(s,__file__,'exec'));HITS[:]=[[AT['step']+.12,12],[AT['land']+.22,16],[AT['bridge']+.15,5],[AT['bridge']+1.2,5],[AT['bridge']+2.3,12],[AT['thaw']+.4,5],[AT['foot2']+.95,10]]
 yy,xx=np.mgrid[:1920,:1080].astype('f4');VIG=((1-.40*np.clip(1-yy/560,0,1)**1.3-.42*np.clip((yy-1400)/520,0,1)**1.3)*(1-.26*np.clip(np.abs(xx/1080-.5)*2,0,1)**2.6))[...,None]
 def picture(f):
