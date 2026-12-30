@@ -135,8 +135,8 @@ for o in CHIP:
     for v in o.data.vertices: v.co=Vector((cl(v.co.x,-.09,.09),cl(v.co.y,-.09,.09),cl(v.co.z,-.07,.07)))
     o.hide_render=True
 CV=[(R.uniform(-.12,.12),R.uniform(.1,2.3),R.uniform(-.12,.12),R.uniform(-2.2,2.2),R.uniform(-2.6,.6),R.uniform(.2,2.6),R.uniform(-9,9)) for _ in CHIP]
-def chips(c,t,h=1.):
-    for o,(a,z,b,vx,vy,vz,sp_) in zip(CHIP,CV): o.hide_render=t<0 or t>1.6;put(o,(c[0]+a*2+vx*t,c[1]+b*2+vy*t,z*h+vz*t-4.6*t*t),(sp_*t,sp_*.7*t,sp_*.4*t),1.)
+def chips(c,t,h=1.,s=1.,w=2.):
+    for o,(a,z,b,vx,vy,vz,sp_) in zip(CHIP,CV): o.hide_render=t<0 or t>1.6;put(o,(c[0]+a*w+vx*t,c[1]+b*w+vy*t,z*h+vz*t-4.6*t*t),(sp_*t,sp_*.7*t,sp_*.4*t),s)
 CAMD=bpy.data.cameras.new('c');CAM=bpy.data.objects.new('c',CAMD);LK(CAM);S.camera=CAM;CAMD.sensor_fit='VERTICAL';CAMD.sensor_height=36;CAMD.clip_end=600
 def cam(p,a,lens,roll=0.,f=None,foc=None):
     p,a=Vector(p),Vector(a);CAM.location=p;CAM.rotation_euler=((a-p).to_track_quat('-Z','Y')@Euler((0,0,roll)).to_quaternion()).to_euler();CAMD.lens=lens;CAMD.dof.use_dof=f is not None
@@ -156,15 +156,15 @@ def s_floor(t):
 def s_creep(t): bridge(FAR,t);k=dict(IDLE);k['head']=(.4,0,0);hero(**k);attrs(HERO,stoneh=-.05+1.75*sm(t,.2,3.6),glow=.0);cam(mixv((3.3,-2.6,.55),(2.8,-2.0,.95),t/3.4),mixv((.9,.9,.55),(.9,.9,1.25),sm(t,0,3.4)),42,0,1.8,(.9,.8,.8))
 def s_look(t): bridge(FAR,t);a=sm(t,.5,1.5);k=dict(IDLE);k['head']=(.42-.56*a,0,.10*(1-a));k['lean']=(.10-.10*a,0,0);hero(**k);attrs(HERO,stoneh=2.5+.85*sm(t,0,1.6),glow=1.3*sm(t,1.7,2.5),crack=1.);cam(mixv((1.75,-2.6,3.25),(1.55,-2.1,3.35),t/2.6),(.9,.8,3.62),58,0,1.4,(.9,.65,3.75))
 def s_step(t):
-    bridge(FAR,t);a=sm(t,.18,.62);b=sm(t,.62,1.25);k=dict(IDLE);k.update(root=(.9,.95-.55*a-.55*b,-.05*b),lean=(.05+.07*b,0,0),head=(-.08,0,0),l_leg=(1.05*a-.42*b,.02,0),l_knee=.06+1.0*a-.90*b,l_foot=-.1*a,r_leg=(-.02-.32*b,.02,0),r_knee=.06+.18*b,l_arm=(-.30*a,.12,0));hero(**k);attrs(HERO,stoneh=3.3-3.6*sm(t,.02,.34),glow=2.2*(1-sm(t,.3,.9)),crack=1.);chips((.9,.8),t-.08);cam(mixv((4.0,-4.3,1.5),(3.7,-4.0,1.2),t/1.4),(.9,-.25,1.7),36,-.03)
+    bridge(FAR,t);a=sm(t,.18,.62);b=sm(t,.62,1.25);k=dict(IDLE);k.update(root=(.9,.95-.55*a-.55*b,-.05*b),lean=(.05+.07*b,0,0),head=(-.08,0,0),l_leg=(1.05*a-.42*b,.02,0),l_knee=.06+1.0*a-.90*b,l_foot=-.1*a,r_leg=(-.02-.32*b,.02,0),r_knee=.06+.18*b,l_arm=(-.30*a,.12,0));hero(**k);attrs(HERO,stoneh=3.3-3.6*sm(t,.02,.34),glow=2.2*(1-sm(t,.3,.9)),crack=1.);chips((.9,.8),t-.08,1.,.6,2.6);cam(mixv((4.0,-4.3,1.5),(3.7,-4.0,1.2),t/1.4),(.9,-.25,1.7),36,-.03)
 LAND0=.22
 def s_land(t):
-    bridge(lambda i:LAND0 if i==0 else 1e9,t);b=sm(t,.95,2.2);k=dict(IDLE);k.update(root=(.9,-.15-1.15*b,-.05),lean=(.10-.04*b,0,0),head=(.30-.30*sm(t,.8,1.5),0,0),l_leg=(.62-.62*b,.02,0),l_knee=.12,l_foot=.10*(1-b),r_leg=(-.42+.42*b,.02,0),r_knee=.24+.65*math.sin(pi*b),l_arm=(-.3+.3*b,.12,0));hero(**k);attrs(HERO,**A0);chips((.9,-1.4),t-LAND0,.12);cam(mixv((4.5,-4.6,.75),(4.2,-4.2,1.15),t/2.2),mixv((.9,-1.2,.45),(.9,-1.2,1.3),sm(t,.6,2.2)),40,0,2.4,(.9,-1.2,.5))
+    bridge(lambda i:LAND0 if i==0 else 1e9,t);b=sm(t,.95,2.2);k=dict(IDLE);k.update(root=(.9,-.15-1.15*b,-.05),lean=(.10-.04*b,0,0),head=(.30-.30*sm(t,.8,1.5),0,0),l_leg=(.62-.62*b,.02,0),l_knee=.12,l_foot=.10*(1-b),r_leg=(-.42+.42*b,.02,0),r_knee=.24+.65*math.sin(pi*b),l_arm=(-.3+.3*b,.12,0));hero(**k);attrs(HERO,**A0);chips((.9,-1.4),t-LAND0+.03 if t>=LAND0 else -1,.10,.30,9.);cam(mixv((4.5,-4.6,.75),(4.2,-4.2,1.15),t/2.2),mixv((.9,-1.2,.45),(.9,-1.2,1.3),sm(t,.6,2.2)),40,0,2.4,(.9,-1.2,.5))
 def s_bridge(t):
     bridge(lambda i:-9 if i==0 else (.15+(i-1)*1.05 if i<3 else 2.0+(i-3)*.075),t);walk(-1.6-1.75*t);attrs(HERO,**A0);u=sm(t,.9,4.6);cam(mixv((3.6,4.4,3.3),(3.1,3.3,9.8),u),mixv((.6,-9,2.6),(.3,-40,5.5),u),30)
 def s_thaw(t): bridge(UP,t);walk(-14-1.6*t);a=sm(t,.35,1.7);attrs(OLD,stoneh=3.82-1.6*a,dust=1-.8*a,glow=1.6*(1-sm(t,1.6,2.3)),crack=1.);d=dict(OLD.rest);d['head']=(.05-.16*sm(t,.9,1.8),0,-.06-.22*sm(t,1.1,2.));OLD.pose(**d);cam(mixv((-.35,-1.9,3.85),(-.6,-1.55,3.85),t/2.3),(-1.15,.75,3.78),66,0,1.4,(-1.15,.72,3.8))
 def s_foot2(t):
-    bridge(UP,t);walk(-20.);a=sm(t,.45,1.05);L_=[(5.2,-1.42),];o=ST[25][0];put(o,(5.2,-1.42,-.5-9*(1-sm(t,.35,.95))**2.2),(1.2*(1-sm(t,.35,.95)),0,.02),1.);o.children[0].hide_render=False;d=dict(FOOT.rest);d.update(root=(5.2,.50-.65*a,-.05*a),l_leg=(.95-.33*a,.02,0),l_knee=.72-.60*a,l_foot=-.05+.15*a,r_leg=(-.10-.30*a,.02,0),r_knee=.04+.2*a,head=(.16-.2*a,0,0));FOOT.pose(**d);attrs(FOOT,stoneh=2.2-2.6*sm(t,.10,.6),dust=1-.6*a,glow=1.8*(1-sm(t,.8,1.4)),crack=1.);chips((5.2,.4),t-.2);cam(mixv((10.4,-3.3,.75),(10.0,-3.3,1.0),t/2.),(4.9,-.75,1.45),42,.02,1.4,(5.2,-.7,1.2))
+    bridge(UP,t);walk(-20.);a=sm(t,.45,1.05);L_=[(5.2,-1.42),];o=ST[25][0];put(o,(5.2,-1.42,-.5-9*(1-sm(t,.35,.95))**2.2),(1.2*(1-sm(t,.35,.95)),0,.02),1.);o.children[0].hide_render=False;d=dict(FOOT.rest);d.update(root=(5.2,.50-.65*a,-.05*a),l_leg=(.95-.33*a,.02,0),l_knee=.72-.60*a,l_foot=-.05+.15*a,r_leg=(-.10-.30*a,.02,0),r_knee=.04+.2*a,head=(.16-.2*a,0,0));FOOT.pose(**d);attrs(FOOT,stoneh=2.2-2.6*sm(t,.10,.6),dust=1-.6*a,glow=1.8*(1-sm(t,.8,1.4)),crack=1.);chips((5.2,.4),t-.2,1.,.6,2.6);cam(mixv((10.4,-3.3,.75),(10.0,-3.3,1.0),t/2.),(4.9,-.75,1.45),42,.02,1.4,(5.2,-.7,1.2))
 WK=[]
 def s_final(t):
     global WK
