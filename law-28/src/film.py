@@ -29,7 +29,7 @@ two('ring',.30,2.28,1400,'لما هي تبقى','جاهزة',290,275,mat='white'
 two('gtr',.30,2.28,1400,'لما أبقى','شاطر',290,275,mat='white')
 o=AT['two'];s_('مستني إيه؟',300,o+.45,o+2.05,sz=96);s_('الكوبري.',300,o+2.35,o+3.55,sz=100);s_('من إمتى؟',300,o+3.85,o+5.5,sz=100)
 two('creep',.7,3.25,290,'يمكن','بكرة',290,mat='white')
-two('bridge',1.75,5.35,240,'الكوبري ماكانش','غايب',310,gap=.55,kind='land')
+two('bridge',1.75,5.35,205,'الكوبري ماكانش','غايب',290,235,gap=.55,kind='land')
 two('final',1.0,5.4,250,'كان مستني','أول خطوة',270,gap=.75,kind='light')
 o=AT['card'];s_('القانون ٨٢',745,o+.25,o+2.3,sz=104,mat='gold');G('ابدأ','K',400,1150,o+.60,o+2.3,'rise',dust=1)
 '''
@@ -79,6 +79,7 @@ def one(f):
         x=grade(x,f,n,lf,d);nf=int(round(d*24));nx={'wide':1,'two':1,'floor':0,'creep':1}
         if n in nx and lf<7:   # the picture before melts into this one
             g=max(0,f-lf-1);y,pn,pl,pd=picture(g);y=grade(y,g,pn,pl,pd);a=(lf+1)/8;x=x*a+y*(1-a)
+        if n=='creep': x=x*(1-.62*np.exp(-((yy-400)/235)**2-((xx-540)/520)**4)*np.clip((lf-10)/14,0,1)*np.clip((nf-lf)/6,0,1))[...,None]   # a shade for the words over the pale legs
         if n=='foot': x*=min(1,(lf+3)/8)
         if n=='step' and lf>=nf-5: x*=(nf-lf)/6*.8
         if n=='final' and lf>nf-14: x*=max(0,(nf-lf)/14)
