@@ -183,4 +183,4 @@ for n in (SHOTS if sys.argv[2]=='all' else sys.argv[2].split(',')):
     for f in F:
         p=f'{OUT}/{n}/{f:03d}.png'
         if os.path.exists(p): continue
-        a=time.time();LL.energy=420;FILL.energy=2.4;attrs(HERO,**A0) if n in('foot','wide','suit','ring','gtr','two','oldf','floor') else None;fn(f/24);bpy.context.view_layer.update();r.filepath=p;bpy.ops.render.render(write_still=True);print('T',n,f,round(time.time()-a,1),flush=True)
+        a=time.time();LL.energy=420;FILL.energy=2.4;attrs(HERO,**A0) if n in('foot','wide','suit','ring','gtr','two','oldf','floor') else None;attrs(OLD,stoneh=3.82,dust=1.,glow=.0) if n in('floor','creep','look','step','land') else None;fn(f/24);bpy.context.view_layer.update();r.filepath=p;bpy.ops.render.render(write_still=True);print('T',n,f,round(time.time()-a,1),flush=True)
